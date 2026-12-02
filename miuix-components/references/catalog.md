@@ -1,6 +1,6 @@
 # Miuix Library Catalog
 
-Use when selecting a module or component, mapping a visual need to a public family, or locating the pinned official doc (`docs/...`) and Kotlin source path. See [SKILL.md](../SKILL.md#documentation-first-resolution) for resolving paths at commit `e636bd6c07f14d588fe084f0c3a5b57eafe20230`.
+Use when selecting a module or component, mapping a visual need to a public family, or locating the pinned official doc (`docs/...`) and Kotlin source path. See [SKILL.md](../SKILL.md#documentation-first-resolution) for resolving paths at commit `9620ddbad3d8d23e25eb3bfc314545ba7bad595e`.
 
 Contents: [modules](#modules) · [semantic cues](#semantic-cues-for-vague-requests) · [package imports](#package-import-map-topyukongamiuixkmp) · [component index](#component-reference-table) · [API boundaries](#public-api-boundaries-and-low-level-exports)
 
@@ -8,17 +8,16 @@ Contents: [modules](#modules) · [semantic cues](#semantic-cues-for-vague-reques
 
 | Module | Role | Important boundary |
 |---|---|---|
-| `miuix-ui` | Core controls, theme, colors, `Scaffold`, `Overlay*`/`Window*` popups, scroll/pager utils, 7 basic icons | Transitive `miuix-squircle`; does not include `miuix-blur` |
+| `miuix-ui` | Core controls, theme, colors, `Scaffold`, `Overlay*`/`Window*` popups, scroll/pager utils | Transitive `miuix-squircle`; uses `miuix-icons-symbol` internally (`implementation`) — apps must add `miuix-icons-symbol` directly if calling `MiuixIcons.Symbol` |
 | `miuix-preference` | Preference rows, dropdown/spinner selectors, anchored/cascading menus | Depends on `miuix-ui`; use for complete setting rows or menus, not merely "settings" screens |
 | `miuix-glass` | Optional translucent Glass bars, search overlay, text field, nav, tabs, actions, popups, dialogs, sheets, `GlassCard` | Depends on `miuix-ui`, `miuix-material`, `miuix-blur`; only dialog/sheet/preference use `Scaffold` popup host |
-| `miuix-blur` | `Backdrop`, `rememberLayerBackdrop`, `textureBlur`, `progressiveTextureBlur`, `drawBackdrop` | Android artifact declares `minSdk = 33`; `miuix-glass` pulls it transitively |
-| `miuix-material` | `RuntimeShader`, `GlassMaterial`, `GlassStyle`, `GlassShape`, `GlassShadow`, `EdgeStroke`, `rememberTiltLightState`, `ShaderBrushCache` | Render/shader definitions layer, not page components |
+| `miuix-blur` | `Backdrop`, `BackdropPipeline`, `rememberLayerBackdrop`, `textureBlur`, `progressiveTextureBlur`, `drawBackdrop` | Android artifact declares `minSdk = 33`; `miuix-glass` pulls it transitively |
+| `miuix-material` | `RuntimeShader`, `GlassMaterial`, `GlassStyle`, `GlassShape`, `GlassShadow`, `EdgeStroke`, `rememberTiltLightState`, `ShaderBrushCache` | Render/shader definitions layer (exports `lifecycle-runtime`), not page components |
 | `miuix-squircle` | Continuous-corner `squircleBackground`/`Surface`/`Clip`/`Border`, `absoluteSquircle*`, `Path.addSquircleRect` | Already brought in by `miuix-ui`; falls back to rounded corners below Android API 33 |
 | `miuix-nav` | `NavKey`, serializable `NavBackStack`, `NavController`, `NavDisplay`, transitions (`Expansion`), swipe-dismiss | Single flat route stack; requires Kotlin Serialization compiler plugin for `rememberNavBackStack` |
 | `miuix-window` | Desktop JVM native-styled `MiuixWindow`, `MiuixDialogWindow`, `MiuixCaptionBar`, `WindowDraggableArea` | `desktopMain` only (Windows/macOS/Linux JNA); separate from common `miuix-ui` `Window*` popups |
-| `miuix-icons` | Extended Regular/Light/Normal/Medium/Demibold vector icon sets (`MiuixIcons`) | Optional; separate from `miuix-ui`'s 7 Basic icons |
-| `miuix-glass-icons` | Generated Glass vector icon sets (`MiuixIcons.Glass`) | Optional and independent from `miuix-icons` |
-| `miuix-core` | Shared icon & utility base (`internal`/support layer for other modules) | Not normally imported directly by applications |
+| `miuix-icons-symbol` | Built-in continuously variable symbol icons (`MiuixIcons.Symbol.*`, `Symbol`, `rememberSymbolPainter`, `SymbolWeights`, `toImageVector`) | Optional; depends on `miuix-core`, independent of `miuix-ui` (add explicitly when app code imports `MiuixIcons.Symbol.*`) |
+| `miuix-core` | Shared `MiuixIcons` namespace & utility base (`internal`/support layer for other modules) | Not normally imported directly by applications |
 
 ## Semantic Cues for Vague Requests
 
@@ -47,10 +46,10 @@ Verify exact subpackages before guessing imports (e.g., `OverlayDialog` is in `.
 | `.window` (`miuix-window` desktopMain) | `MiuixWindow`, `MiuixDialogWindow`, `MiuixCaptionBar`, `WindowDraggableArea`, `MiuixWindowProperties`, `MiuixWindowBackgroundType`, `LocalMiuixWindowInfo` (button components in `.window.basic`) |
 | `.layout` / `.utils` / `.interfaces` | `.layout`: `DialogDefaults`, `DialogMotion`, `BottomSheetDefaults`, `SheetMotion`, `BottomSheetOverlayLayout`; `.utils`: `MiuixPopupHost`, `PagerInterceptionMode`, `pagerGestureOverride`, `PagerNavigationSpringSpec`, `PagerGestureNestedScrollConnection`, `overScrollVertical`, `scrollEndHaptic`, `PressFeedbackType`, `WindowNavigationEventScope`; `.interfaces`: `ExperimentalScrollBarApi` |
 | `.preference` / `.menu` (`miuix-preference`) | `.preference`: `*Preference`, `RadioButtonLocation`, `CheckboxLocation`, `RadioButtonPreferenceDefaults`; `.menu`: `OverlayDropdownMenu`, `WindowDropdownMenu`, `OverlayIconDropdownMenu`, `WindowIconDropdownMenu`, `OverlayIconCascadingDropdownMenu`, `WindowIconCascadingDropdownMenu` |
-| `.blur` / `.material` / `.squircle` | `.blur`: `Backdrop`, `rememberLayerBackdrop`, `Modifier.layerBackdrop`, `Modifier.drawBackdrop`, `Modifier.textureBlur`, `Modifier.progressiveTextureBlur`, `ProgressiveBlur`; `.material`: `GlassMaterial`, `GlassMaterials`, `EdgeStroke`, `EdgeStrokes`, `GlassEdgeStrokes`, `rememberTiltLightState`, `ShaderBrushCache`, `createGlassShadowShader`, `drawGlassShadowForSize`, `isRuntimeShaderSupported`, `isRenderEffectSupported` (`rememberDeviceTilt` in `.material.sensor`); `.squircle`: `squircleBackground`, `squircleSurface`, `squircleClip`, `squircleBorder`, `absoluteSquircle*`, `addSquircleRect`, `isSquircleEnabled` |
+| `.blur` / `.material` / `.squircle` | `.blur`: `Backdrop`, `BackdropPipeline`, `rememberLayerBackdrop`, `Modifier.layerBackdrop`, `Modifier.drawBackdrop`, `Modifier.textureBlur`, `Modifier.progressiveTextureBlur`, `ProgressiveBlur`; `.material`: `GlassMaterial`, `GlassMaterials`, `EdgeStroke`, `EdgeStrokes`, `GlassEdgeStrokes`, `rememberTiltLightState`, `ShaderBrushCache`, `createGlassShadowShader`, `drawGlassShadowForSize`, `isRuntimeShaderSupported`, `isRenderEffectSupported` (`rememberDeviceTilt` in `.material.sensor`); `.squircle`: `squircleBackground`, `squircleSurface`, `squircleClip`, `squircleBorder`, `absoluteSquircle*`, `addSquircleRect`, `isSquircleEnabled` |
 | `.glass` (`miuix-glass`) | `GlassTopAppBar`, `GlassNavigationBar`, `GlassNavigationItem`, `GlassNavigationRail`, `GlassTabRow`, `GlassScrollableTabRow`, `GlassSegmentedTabRow`, `GlassTabRowDefaults`, `GlassIconButton`, `GlassFloatingActionButton`, `GlassFloatingToolbar`, `GlassSearchOverlay`, `GlassTextField`, `GlassDialog`, `GlassDialogButton`, `GlassDialogButtonRole`, `GlassBottomSheet`, `GlassCard`, `GlassCardDefaults`, `GlassDropdownPreference`, `glassDialogSurface`, `glassBottomSheetSurface`, `glassSurface`, `Modifier.glassPanel`, `Modifier.glass`, `GlassMotion` |
 | `.nav.*` (`miuix-nav`) | `.nav.core`: `NavKey`, `NavBackStack`, `rememberNavBackStack`, `navBackStackOf`, `NavController`, `rememberNavController`, `NavDisplay`, `NavDisplayEffects`, `LocalNavTransitionScope`, `rememberNavSystemCornerRadius`; `.nav.transition`: `NavTransitions`, `NavMotion`, `NavSwipeDirection`, `Modifier.navTransitionSource`, `navDirectionalTransition`, `navGraphicsTransition`; `.nav.gesture`: `Modifier.navSwipeDismiss` |
-| `.icon.*` | `top.yukonga.miuix.kmp.icon.MiuixIcons`, Basic in `.icon.basic.*`, Extended (`miuix-icons`) in `.icon.extended.*`, Glass (`miuix-glass-icons`) in `.icon.glass.*` |
+| `.icon.*` / `.symbol` (`miuix-icons-symbol`) | `top.yukonga.miuix.kmp.icon.MiuixIcons` (`MiuixIcons.Symbol` in `miuix-core`); symbols in `.icon.symbol.*`; `.symbol`: `Symbol`, `VariableSymbol`, `SymbolWeights`, `SymbolCategory`, `VariableSymbolPainter`, `rememberSymbolPainter`, `toImageVector` |
 
 ## Component Reference Table
 
@@ -141,7 +140,7 @@ Path abbreviations: `docs/demo/<Name>` -> `docs/demo/src/commonMain/kotlin/<Name
 | Theme & ThemeController | `docs/guide/theme.md` | — | [Setup, theme & colors](setup-and-theme.md) |
 | Color tokens & dynamic color | `docs/guide/colors.md` | — | [Setup, theme & colors](setup-and-theme.md#color-semantics-and-visual-lookup) |
 | Text styles | `docs/guide/textstyles.md` | — | [Setup, theme & colors](setup-and-theme.md#typography-miuixthemetextstyles) |
-| Icons (Basic / Extended / Glass) | `docs/guide/icons.md` | — | [Effects & icons](effects-and-icons.md#icons) |
+| Icons & Variable Symbols (`miuix-icons-symbol`) | `docs/guide/icons.md` | `docs/demo/IconDemo.kt` | [Effects & icons](effects-and-icons.md#icons) |
 | Blur & ProgressiveBlur | `docs/guide/blur.md` | — | [Effects & icons](effects-and-icons.md#custom-blur-pipelines) |
 | Material, EdgeStroke & TiltLight | `docs/guide/material.md` | — | [Effects & icons](effects-and-icons.md#material-and-edge-strokes) |
 | Squircle | `docs/guide/squircle.md` | — | [Effects & icons](effects-and-icons.md#squircle) |
@@ -153,7 +152,7 @@ Path abbreviations: `docs/demo/<Name>` -> `docs/demo/src/commonMain/kotlin/<Name
 ## Public API Boundaries and Low-Level Exports
 
 - **Compose primitives stay Compose**: `LazyColumn`, `LazyRow`, `Row`, `Column`, `Box`, and `AnimatedVisibility` are standard Compose APIs (`MiuixTheme` installs `MiuixOverscrollFactory` onto standard scrollables automatically).
-- **`SmallTitle`, not `SectionHeader`**: `rc02` exports no `SectionHeader`; use `SmallTitle`.
+- **`SmallTitle`, not `SectionHeader`**: Miuix exports no `SectionHeader`; use `SmallTitle`.
 - **`TextButton` & `InputField`**: `TextButton` shares `docs/components/basic/button.md`; `InputField` lives in `docs/components/basic/searchbar.md` and exposes `color`, which `SearchBar` does not forward.
 - **`ProgressiveBlur` & lowercase Glass helpers**: `ProgressiveBlur` is a `miuix-blur` descriptor, not a `miuix-ui` component. `GlassPanel` / `GlassSurface` are lowercase modifiers/factories (`Modifier.glassPanel`, `glassSurface(...)`), not uppercase composables.
-- **Do not treat `*Impl` as internal**: `rc02` publicly exports `DropdownImpl`, `SpinnerItemImpl`, `ListPopupColumn`, `ListPopupContent`, `TopAppBarLayout`, `BottomSheetOverlayLayout`, `SearchClearButton`, `DialogMotion`, `SheetMotion`, and `WindowComponentFrame`/`LocalWindowComponentFrame` (note `rememberListPopupLayoutInfo` became `internal` in `rc02`). Still prefer high-level wrappers when their host/lifecycle is needed.
+- **Public `*Impl` & low-level helpers**: `DropdownImpl`, `SpinnerItemImpl`, `ListPopupColumn`, `ListPopupContent`, `TopAppBarLayout`, `BottomSheetOverlayLayout`, `SearchClearButton`, `DialogMotion`, `SheetMotion`, and `WindowComponentFrame`/`LocalWindowComponentFrame` are public APIs (whereas `rememberListPopupLayoutInfo` is `internal`). Still prefer high-level wrappers when their host/lifecycle is needed.

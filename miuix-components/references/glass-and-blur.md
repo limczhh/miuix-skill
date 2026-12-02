@@ -1,6 +1,6 @@
 # Glass Components and Blur Controls
 
-Use when the user asks for Glass, translucent, frosted, or backdrop-sampled UI, or when diagnosing blur toggles and runtime fallbacks (`0.9.5-rc02`). For custom Blur shaders, TiltLight, Squircle, and Icons, see [Effects & icons](effects-and-icons.md).
+Use when the user asks for Glass, translucent, frosted, or backdrop-sampled UI, or when diagnosing blur toggles and runtime fallbacks (`0.9.5-rc03`). For custom Blur shaders, TiltLight, Squircle, and Variable Symbols, see [Effects & icons](effects-and-icons.md).
 
 Contents: [recording contract](#background-sampling-contract) · [bars, nav & tabs](#glass-bars-navigation-and-tabs) · [actions & cards](#glass-actions-and-cards) · [dialogs, sheets & adapters](#glass-overlays-and-glasscard) · [BoxScope popups](#boxscope-glass-popups) · [search & text field](#glass-search-and-text-input) · [modifiers & adapters](#low-level-surfaces-and-adapters) · [blur & fallback matrix](#blur-controls-and-fallback-matrix)
 
@@ -8,7 +8,7 @@ Contents: [recording contract](#background-sampling-contract) · [bars, nav & ta
 
 Guide: `docs/guide/glass.md` (`top.yukonga.miuix.kmp.glass`, `Backdrop` / `rememberLayerBackdrop` / `Modifier.layerBackdrop` from `top.yukonga.miuix.kmp.blur`, materials from `top.yukonga.miuix.kmp.material`).
 
-1. Create `val backdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)` (use `backgroundColor` for a single-pass opaque fill, or `onDrawUnderlay` for a blur-only underlay composite, rather than overriding `onDraw`).
+1. Create `val backdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)` (use `backgroundColor` for a single-pass opaque fill, or `onDrawUnderlay` for a blur-only underlay composite, rather than overriding `onDraw`; key any derived state on `backdrop` because MediaTek resume recreation returns a new `LayerBackdrop`).
 2. Apply `Modifier.layerBackdrop(backdrop)` to that recorded background/content subtree.
 3. Place the Glass surface **outside** that recorded layer (sibling or outer layer) and pass `backdrop`.
 4. Exclude the Glass surface, dialog/sheet scrim, and `Scaffold` popup host from recording.
@@ -18,9 +18,9 @@ Guide: `docs/guide/glass.md` (`top.yukonga.miuix.kmp.glass`, `Backdrop` / `remem
 
 - **`GlassTopAppBar`** (`docs/components/glass/glasstopappbar.md`):
   - Two overloads: `ScrollBehavior`-driven (`contentOffset` + negative `overscrollOffset`) or explicit `isContentScrolled` (+ negative overscroll). Neither accepts `visualContentOffset`. `expandable = false` for compact fixed title; `centerObstructionStart` avoids centered overlays (`TitleControlSpacing = 12.dp`).
-  - `modifier` sizes outer frame/band; `contentModifier` applies foreground safe insets. Progressive band (`BandOverhang = 10.dp`, `ProgressiveBlurRadius = 32.dp`, ramp starting below `bottomContent`) requires a non-null supported `backdrop`; `titleBlurRadius` (`8.dp` default; `0.dp` to disable) controls title blur independently.
+  - `modifier` sizes outer frame/band; `contentModifier` applies foreground safe insets. Progressive band (`BandOverhang = 10.dp`, `ProgressiveBlurRadius = 32.dp`, `curve = 0.6f` starting below `bottomContent`, clipped to visible bounds) requires a non-null supported `backdrop`; `titleBlurRadius` (`8.dp` default; `0.dp` to disable) controls title blur independently.
 - **`GlassNavigationBar`** (`glassnavigationbar.md`):
-  - Takes `items: List<GlassNavigationItem>`, `selectedIndex: Int`, `onSelect: (Int) -> Unit`, `backdrop: Backdrop?` (note `selectedIndex`/`onSelect` rather than ordinary `NavigationBar`'s `RowScope` children).
+  - Takes `items: List<GlassNavigationItem>`, `selectedIndex: Int`, `onSelect: (Int) -> Unit`, `backdrop: Backdrop?` (note `selectedIndex`/`onSelect` rather than ordinary `NavigationBar`'s `RowScope` children; `GlassNavigationItem.icon` expects a cached `ImageVector` such as `MiuixIcons.Symbol.<Name>.toImageVector()`).
   - `backdrop = null` disables background sampling, whereas `material = null` does not. Changing `visible` independently blurs the whole bar group (no separate visibility-blur switch). With `defaultWindowInsetsPadding = true`, owns horizontal cutout/nav insets and bottom nav/caption spacing.
 - **`GlassNavigationRail`** (`glassnavigationrail.md`):
   - Uses `rememberGlassNavigationRailState(initialExpanded = true)` (`expanded`, `progress`). Fills overlay space outside recorded content and morphs into a top capsule; coordinate page clearance & `centerObstructionStart` from `progress`. `secondaryItems` start at `items.size + secondaryIndex`.
@@ -31,7 +31,7 @@ Guide: `docs/guide/glass.md` (`top.yukonga.miuix.kmp.glass`, `Backdrop` / `remem
 ## Glass Actions and Cards
 
 - **`GlassIconButton`** (`docs/components/glass/glassiconbutton.md`):
-  - **NO `enabled` parameter** (use ordinary `IconButton` or compose semantic disable wrapper if needed).
+  - **NO `enabled` parameter** (use ordinary `IconButton` or compose semantic disable wrapper if needed). Passes `interactionSource` to `GlassSurface` for press indication.
   - Inside `GlassTopAppBar` and `GlassBottomSheet` (`startAction`, `endAction`, `headerBottomContent`), inherits header backdrop/material/geometry by default (`inheritTopBarMaterial = true`). Standalone buttons require an explicit `backdrop`.
 - **`GlassFloatingActionButton` & `GlassFloatingToolbar`** (`glassfloatingactionbutton.md`, `glassfloatingtoolbar.md`):
   - Put in `Scaffold` floating slots. FAB defaults `Size = 56.dp`, primary-tinted fallback/material, built-in `stroke`, and press scale; toolbar uses `outSidePadding` spelling. Set `stroke = null` to omit rim (shader-dependent) and `shadow = null` to omit shadow.
@@ -41,8 +41,8 @@ Guide: `docs/guide/glass.md` (`top.yukonga.miuix.kmp.glass`, `Backdrop` / `remem
 `GlassDialog`, `GlassBottomSheet`, and `GlassDropdownPreference` are **`Scaffold`-hosted** (`MiuixPopupHost`); keep them composed until exit finishes and exclude host/scrim from `backdrop`.
 
 - **`GlassDialog` & `GlassDialogButton`** (`docs/components/glass/glassdialog.md`): uses `DialogMotion.Glass`. Dialog actions use `GlassDialogButton(onClick, role = GlassDialogButtonRole.Normal / .Primary / .Destructive) { Text("...", style = MiuixTheme.textStyles.button) }` (it takes a `RowScope` `content` lambda, not `text = "..."`; upstream `GlassDialogDemo` spaces buttons `12.dp` apart).
-- **`GlassBottomSheet`** (`glassbottomsheet.md`) **key `rc02` behavior**:
-  - **`progressiveBlur: Boolean = false` is the `rc02` default** (changed from `true` in `rc01`). When `progressiveBlur = false`, the header sits above the body and `innerPadding` passed to `content: @Composable (PaddingValues) -> Unit` is **`0.dp`**; set **`progressiveBlur = true`** to overlay the header with a progressive blur band while scrolling and apply `innerPadding` (`.padding(innerPadding)` or `LazyColumn(contentPadding = innerPadding)`).
+- **`GlassBottomSheet`** (`glassbottomsheet.md`) **layout & blur contract**:
+  - **`progressiveBlur: Boolean = false` by default**: when `false`, the header sits above the body and `innerPadding` passed to `content: @Composable (PaddingValues) -> Unit` is **`0.dp`**; set **`progressiveBlur = true`** to overlay the header with a progressive blur band while scrolling and apply `innerPadding` (`.padding(innerPadding)` or `LazyColumn(contentPadding = innerPadding)`).
   - Defaults `insideMargin` to **`GlassBottomSheetDefaults.InsideMargin`** (`DpSize(12.dp, 0.dp)`), uses `SheetMotion.Glass`, supports `headerBottomContent` and `scrollOffset: (() -> Float)? = null`, and **omits the bottom edge stroke** on both sheet and overscroll extension.
   - Header reserves space whenever any of `title`, `startAction`, `endAction` is non-null (even `title = ""`); sheet action `GlassIconButton` inherits `GlassBottomSheetDefaults` (`ButtonSize = 44.dp`, `buttonFill()`, `buttonMaterial()`, `buttonStroke()`).
 - **`GlassCard`** (`glasscard.md`, `GlassCard.kt`):
@@ -54,7 +54,7 @@ GlassBottomSheet(
     onDismissRequest = { showSheet = false },
     show = showSheet,
     backdrop = backdrop,
-    progressiveBlur = true, // Defaults to false in rc02 (0.dp innerPadding when false)
+    progressiveBlur = true, // Defaults to false (0.dp innerPadding when false)
     title = "More options",
 ) { innerPadding ->
     Column(Modifier.verticalScroll(rememberScrollState()).padding(innerPadding)) {
@@ -68,11 +68,11 @@ GlassBottomSheet(
 `GlassPopup`, `GlassDropdownPopup`, `GlassTransformPopup`, `GlassSecondaryPopup`, and `GlassIconDropdownMenu` are **`BoxScope` components** (NOT `MiuixPopupHost`). Compose them in the same root `BoxScope` as their anchor (outside the recorded layer) and keep composed through exit:
 - Docs: `glasspopup.md`, `glassdropdownpopup.md`, `glasstransformpopup.md`, `glasssecondarypopup.md` (examples in `example/shared/.../MainPage.kt` for `GlassIconDropdownMenu`).
 - **`horizontalAlignment: Alignment.Horizontal = Alignment.End`** on `GlassPopup`, `GlassTransformPopup`, and `GlassIconDropdownMenu`. Scrollable panels (`GlassPopupSurface`) attach a non-interactive `verticalScrollBar` automatically and clamp `maxHeight`/position against `systemBars + displayCutout + LocalWindowComponentFrame` intersected with host bounds (`GlassPopup`/`GlassDropdownPopup` align reveal pivots to clamped anchors; `GlassTransformPopup` softens predictive-back close-rebound momentum).
-- **Anchors & cascading**: `rememberGlassPopupAnchor()` + `Modifier.glassPopupAnchor(anchor, cornerRadius, floating)` + `glassPopupAnchorContent(anchor)` on copied glyph content. For `GlassSecondaryPopup`, capture resting row `boundsInWindow()` before setting primary `stacked = true`; include primary popup in secondary `backdrop` (or omit to inherit via `materialAnchor`), and use `onDismissFinished` for cleanup.
+- **Anchors & cascading**: `rememberGlassPopupAnchor()` + `Modifier.glassPopupAnchor(anchor, cornerRadius, floating)` + `glassPopupAnchorContent(anchor)` on copied glyph content (`GlassPopupAnchorValueNode` applies a `4.dp` fade blur + `LayerOutsets` during value alpha transitions). For `GlassSecondaryPopup`, capture resting row `boundsInWindow()` before setting primary `stacked = true`; include primary popup in secondary `backdrop` (or omit to inherit via `materialAnchor`), and use `onDismissFinished` for cleanup.
 
 ## Glass Search and Text Input
 
-- **`GlassSearchOverlay`** (`glasssearchoverlay.md`): full-screen in-page search (not a route). Records its own result scene internally (`scrollOffset` + optional `scrollMaterialThreshold`). Uses `SearchClearButton` internally to clear query; `closeIcon` is the cancel icon beside input. Keep outside recorded scene through collapse; Back/Escape must close active search state.
+- **`GlassSearchOverlay`** (`glasssearchoverlay.md`): full-screen in-page search (not a route). Records its own result scene internally (`scrollOffset` + optional `scrollMaterialThreshold`). Uses `SearchClearButton` internally to clear query; `searchIcon` (`MiuixIcons.Symbol.Search.toImageVector(defaultSize = 20.dp)`) and `closeIcon` (`MiuixIcons.Symbol.Close1.toImageVector()`) are the leading & cancel icons. Keep outside recorded scene through collapse; Back/Escape must close active search state.
 - **`GlassTextField`** (`glasstextfield.md`): Glass colors around `TextField`; prefer `GlassTextField(state = TextFieldState(...))` over deprecated `value` overloads. Does not add validation UI or overlay host.
 
 ## Low-Level Surfaces and Adapters

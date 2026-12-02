@@ -45,7 +45,7 @@ shell or page root
 | `WindowDialog` / `WindowBottomSheet` | Keep Window or migrate explicitly | Glass wrappers are `Scaffold`-hosted, **not** Window replacements |
 | `Card` in Glass sheet/dialog vs custom panel | `GlassCard` inside `GlassBottomSheet`/`GlassDialog`; `glassPanel` only for custom sampled boxes | `GlassCard` draws translucent fill without sampling backdrop; keep ordinary `Card` on normal pages |
 | Anchored/cascading menus & Dropdown row | `glassSurface` + surface overload, or `GlassIconDropdownMenu` / `GlassPopup` / `GlassTransformPopup` / `GlassDropdownPreference` | `BoxScope` popups share root `Box` with `rememberGlassPopupAnchor()` (outside backdrop); `GlassDropdownPreference` is `Scaffold`-hosted for string items |
-| Extended icons | Optional `MiuixIcons.Glass` | Verify exact symbol names in `miuix-components` |
+| Variable symbols | Optional `MiuixIcons.Symbol` (`miuix-icons-symbol`) | Render via `Symbol` / `rememberSymbolPainter`, or cached `.toImageVector()` for `ImageVector` slots; verify exact symbol names in `miuix-components` |
 
 ## Top-Bar Linkage and Overlay Adapters
 

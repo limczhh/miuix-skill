@@ -1,27 +1,50 @@
-# Custom Blur, Material, Squircle, and Icons
+# Custom Blur, Material, Squircle, and Variable Symbols
 
-Use for icons (`MiuixIcons.*`), low-level `miuix-blur` / `miuix-material` rendering pipelines, `EdgeStroke` / `TiltLight`, and `miuix-squircle` continuous corners at pinned `0.9.5-rc02`.
+Use for variable symbol icons (`miuix-icons-symbol`, `MiuixIcons.Symbol.*`), low-level `miuix-blur` / `miuix-material` rendering pipelines, `EdgeStroke` / `TiltLight`, and `miuix-squircle` continuous corners at pinned `0.9.5-rc03`.
 
 Contents: [Icons](#icons) · [Custom blur pipelines](#custom-blur-pipelines) · [Material & edge strokes](#material-and-edge-strokes) · [Squircle](#squircle)
 
 ## Icons
 
-Guide: `docs/guide/icons.md`; sources: `miuix-core/.../icon/MiuixIcons.kt`, `miuix-ui/.../icon/basic/`, `miuix-icons/.../extended/`, `miuix-glass-icons/.../icon/glass/`.
+Guide: `docs/guide/icons.md`; sources: `miuix-core/.../icon/MiuixIcons.kt`, `miuix-icons-symbol/.../icon/symbol/`, `miuix-icons-symbol/.../symbol/`.
 
-- **Extension-property imports (avoid `receiver type mismatch`)**: `MiuixIcons` lives in `top.yukonga.miuix.kmp.icon`, while individual icon glyphs are **extension `val`s** in subpackages. Always import **both** `MiuixIcons` and each icon property from its package (e.g., `import top.yukonga.miuix.kmp.icon.basic.Check`, not `MiuixIcons` alone!).
-- **Basic (included in `miuix-ui`)**: `MiuixIcons.Basic` exports **only 7 icons** (`ArrowRight`, `ArrowUpDown`, `Check`, `Close`, `Search`, `SearchCleanup`, `Sidebar`) in `top.yukonga.miuix.kmp.icon.basic.*`. Notice **`MiuixIcons.Basic` has NO `Back` or `Sort` icon** — if optional `miuix-icons` is not declared, mirror `MiuixIcons.Basic.ArrowRight` (`scaleX = -1f` in LTR) for Back and use `MiuixIcons.Basic.ArrowUpDown` for Sort.
-- **Extended (`miuix-icons` / `miuix-icons-android`)**: Optional artifact exposing `MiuixIcons.<Name>` (e.g. `Back`, `Sort`, `Settings`, `ChevronBackward` via `top.yukonga.miuix.kmp.icon.extended.*`). `MiuixIcons.Light.<Name>`, `.Normal`, `.Medium`, `.Demibold` exist only where defined in `docs/guide/icons.md` / source.
-- **Glass (`miuix-glass-icons`)**: Separate artifact exposing `MiuixIcons.Glass` (`top.yukonga.miuix.kmp.icon.glass.*`). Note exact names **`XiaomiListen`** and **`CheckSelection`**.
-- **Placement**: Wrap clickable icons in `IconButton` (40 dp target; do not apply `.clickable` to `Icon`). `Icon` uses painter intrinsic size (24 dp fallback). Pass `contentDescription = null` for purely decorative glyphs beside text.
+- **Module & imports (`miuix-icons-symbol`)**: Add `top.yukonga.miuix.kmp:miuix-icons-symbol:0.9.5-rc03` explicitly when app code uses built-in icons (`miuix-ui`/`miuix-preference`/`miuix-glass` pull it via `implementation` only). Import `top.yukonga.miuix.kmp.icon.MiuixIcons` together with each needed symbol property from `top.yukonga.miuix.kmp.icon.symbol.<Name>` (581 continuously variable symbols, DCE-friendly per-symbol imports).
+- **Exact symbol names**: Common symbols in `MiuixIcons.Symbol` include **`Ok`**, **`Next`**, **`Close1`/`Close2`/`Close3`**, **`Sort1`/`Sort2`**, **`CallOutMenu`**, **`SearchBoxClear`**, `Back`, `Search`, `Sidebar`, `SidebarExpand`, `TopNavigation`, `Settings`, and `XiaomiListen` — verify exact names in `docs/guide/icons.md` or `miuix-icons-symbol/.../icon/symbol/` instead of guessing Material-style names (`Check`, `ArrowRight`, `Close`, `Sort`).
+- **Three rendering paths (`top.yukonga.miuix.kmp.symbol`)** and **`SymbolWeights`** (`150f..700f`: `Min = 150f`, `Light = 250f`, `Normal = 305f`, `Regular = 330f` default, `Medium = 430f`, `Demibold = 500f`, `Max = 700f`):
+  - **`Symbol(symbol, contentDescription, modifier, weight = symbol.defaultWeight, tint = Color.Unspecified)`** (plus draw-phase `weight: () -> Float, tint: ColorProducer?` overload): when `tint == Color.Unspecified`, colored symbols use `symbol.defaultColor` and monochrome symbols default to **`Color.Black`** (explicitly pass `MiuixTheme.colorScheme.*` or use `Icon`).
+  - **`Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.<Name>, weight = ..., defaultSize = 24.dp), ...)`** (plus draw-phase `weight: () -> Float` overload): inherits Miuix `Icon` `tint`/`LocalContentColor` & `alpha`, reuses a `Path`, and handles OriginOS forced-dark path `ColorFilter` isolation internally.
+  - **`symbol.toImageVector(weight = ..., defaultSize = 24.dp)`**: materializes a static `ImageVector` for APIs requiring `ImageVector` (`NavigationItem`, `NavigationBarItem`, `FloatingNavigationBarItem`, `NavigationRailItem`, `GlassNavigationItem`, `GlassPopupItem`, `GlassSearchOverlay`); cache via `remember` or `lazy` rather than rebuilding per recomposition.
+
+```kotlin
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.symbol.Symbol
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+// 1) Direct Symbol (pass tint explicitly for monochrome symbols)
+Symbol(MiuixIcons.Symbol.Search, contentDescription = "Search", weight = SymbolWeights.Medium, tint = MiuixTheme.colorScheme.onBackground)
+
+// 2) Miuix Icon via rememberSymbolPainter (inherits LocalContentColor + continuous weight)
+Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Search, weight = 420f), contentDescription = "Search")
+
+// 3) Cached ImageVector for Navigation* / Glass* APIs requiring ImageVector
+val searchVector = remember { MiuixIcons.Symbol.Search.toImageVector(weight = SymbolWeights.Regular) }
+```
+
+- **Placement**: Wrap clickable icons in `IconButton` (40 dp target; do not apply `.clickable` to `Icon` / `Symbol`). Both default to 24 dp if unsized; pass `contentDescription = null` for purely decorative glyphs beside text.
 
 ## Custom Blur Pipelines
 
 Guide: `docs/guide/blur.md`; source: `miuix-blur/.../blur/`.
 
 - **Unit distinction**: `Modifier.textureBlur`, `textureEffect`, `progressiveTextureBlur`, and `BackdropEffectScope.textureBlurEffect` / `progressiveTextureBlurEffect` take **dp**; inside `drawBackdrop(effects = { ... })`, `BackdropEffectScope.blur` / `progressiveBlur` take **pixels** (e.g., `20f * density`). `BlurDefaults.MaxBlurRadius` is `100f`.
-- **Single-pass fill & bypass vs zero**: Pass `backgroundColor` and `onDrawUnderlay` to `rememberLayerBackdrop(backgroundColor = ..., onDrawUnderlay = ...)` instead of overriding `onDraw` (avoids breaking single-pass layer reuse; `onDrawUnderlay` composites an underlay inside `graphicsLayer` without drawing it to screen, and is ignored if custom `onDraw` is passed). Control `drawBackdrop(enabled = ...)` to skip the pipeline cleanly (`blurRadius = 0f` still runs blends; `alpha = 0f` does not disable blur). `miuix-blur` skips zero-blur layers internally, specializes 1D blur, supports `BackdropPipeline.requiresOffscreenCompositing`, exposes `Backdrop.backdropCoordinates` + `BackdropEffectScope.buildRuntimeShaderEffect`, clamps padded bounds, and reuses `GraphicsLayer` record blocks.
-- **Progressive blur cost**: `ProgressiveBlur.Top`/`.Bottom`/`.Left`/`.Right` (`ProgressiveNoiseCoefficient = 0f`) renders a full-resolution clear pass alongside the blur — restrict it to bars/edge bands rather than large cards.
-- **Foreground vs sampled blur**: Default blur keeps foreground sharp; `contentBlendMode = BlendMode.DstIn` masks sampled blur with content alpha. Compose `Modifier.blur` blurs the node itself, not a recorded backdrop.
+- **Single-pass fill, bypass & offscreen compositing**: Pass `backgroundColor` and `onDrawUnderlay` to `rememberLayerBackdrop(backgroundColor = ..., onDrawUnderlay = ...)` instead of overriding `onDraw`. `BackdropPipeline.requiresOffscreenCompositing` defaults to `true` (size-dependent override delegates to it); return `false` when `drawFront` is empty and `contentBlendMode == BlendMode.SrcOver` so the host stays on `CompositingStrategy.Auto` (`textureBlur`/`textureEffect`/`progressiveTextureBlur` isolate offscreen by default — use a custom `BackdropPipeline` for direct drawing; non-`SrcOver` `contentBlendMode` always forces offscreen). Use `drawBackdrop(enabled = ...)` to bypass cleanly (`blurRadius = 0f` still runs blends; `alpha = 0f` does not disable blur).
+- **Resume lifecycle (MediaTek), tiling & bounds**: On Xiaomi MediaTek devices, `rememberLayerBackdrop()` recreates its default capture `GraphicsLayer` on resume, returning a **new `LayerBackdrop`** — key derived objects on the returned `LayerBackdrop` rather than unkeyed `remember` (caller-supplied `graphicsLayer` lifetimes remain caller-managed). Offscreen blur textures cap at **4096 px** with culled tile drawing when oversized, and progressive blur draws clip to visible band bounds.
+- **Progressive blur cost & blend isolation**: `ProgressiveBlur.Top`/`.Bottom`/`.Left`/`.Right` (`ProgressiveNoiseCoefficient = 0f`) renders a full-resolution clear pass alongside the blur — restrict it to bars/edge bands rather than large cards. Default blur keeps foreground sharp; `contentBlendMode = BlendMode.DstIn` masks sampled blur with content alpha. Compose `Modifier.blur` blurs the node itself, not a recorded backdrop.
 
 ## Material and Edge Strokes
 

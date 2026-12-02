@@ -1,12 +1,12 @@
 # Setup, Theme, Host, and Color Lookup
 
-Use for dependencies, platform/SDK constraints, `MiuixTheme` / `ThemeController`, `Scaffold`, `@Preview`, and visual-to-token color resolution at pinned `0.9.5-rc02`.
+Use for dependencies, platform/SDK constraints, `MiuixTheme` / `ThemeController`, `Scaffold`, `@Preview`, and visual-to-token color resolution at pinned `0.9.5-rc03`.
 
 Contents: [dependencies & SDK](#dependencies-and-platform-constraints) · [theme & indication](#theme-controller-and-indication) · [typography](#typography-miuixthemetextstyles) · [Scaffold host](#scaffold-host) · [Preview](#android-studio-preview) · [color rules](#color-semantics-and-visual-lookup) · [visual lookup](#visual-to-semantic-lookup) · [component defaults](#component-color-defaults) · [core roles](#core-color-roles)
 
 ## Dependencies and Platform Constraints
 
-Upstream `0.9.5-rc02` build versions: Kotlin `2.4.21`, Compose Multiplatform `1.13.0-rc01`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.2`, JDK 21 (Example additionally uses `androidx.metrics:metrics-performance:1.0.0` for Android `JankStats`, only add if needed).
+Upstream `0.9.5-rc03` build versions: Kotlin `2.4.21`, Compose Multiplatform `1.13.0-rc01`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.3`, JDK 21 (Example additionally uses `androidx.metrics:metrics-performance:1.0.0` for Android `JankStats`, only add if needed).
 
 **Compose Multiplatform (`commonMain` / `desktopMain`):**
 
@@ -14,18 +14,17 @@ Upstream `0.9.5-rc02` build versions: Kotlin `2.4.21`, Compose Multiplatform `1.
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc02")
-            implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.5-rc02") // optional
-            implementation("top.yukonga.miuix.kmp:miuix-icons:0.9.5-rc02") // optional
-            implementation("top.yukonga.miuix.kmp:miuix-glass-icons:0.9.5-rc02") // optional Glass icons
-            implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc02") // optional direct material types
-            implementation("top.yukonga.miuix.kmp:miuix-blur:0.9.5-rc02") // optional; Android requires API 33
-            implementation("top.yukonga.miuix.kmp:miuix-squircle:0.9.5-rc02") // optional standalone use
-            implementation("top.yukonga.miuix.kmp:miuix-glass:0.9.5-rc02") // optional Glass family
-            implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc02") // optional
+            implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc03")
+            implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.5-rc03") // optional
+            implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:0.9.5-rc03") // optional variable Symbols
+            implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc03") // optional direct material types
+            implementation("top.yukonga.miuix.kmp:miuix-blur:0.9.5-rc03") // optional; Android requires API 33
+            implementation("top.yukonga.miuix.kmp:miuix-squircle:0.9.5-rc03") // optional standalone use
+            implementation("top.yukonga.miuix.kmp:miuix-glass:0.9.5-rc03") // optional Glass family
+            implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc03") // optional
         }
         desktopMain.dependencies {
-            implementation("top.yukonga.miuix.kmp:miuix-window:0.9.5-rc02") // optional; Desktop JVM only
+            implementation("top.yukonga.miuix.kmp:miuix-window:0.9.5-rc03") // optional; Desktop JVM only
         }
     }
 }
@@ -44,13 +43,12 @@ android {
 }
 
 dependencies {
-    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc02")
-    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc02") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-icons-android:0.9.5-rc02") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-glass-icons-android:0.9.5-rc02") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc02") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc02") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc02") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc03")
+    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc03") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc03") // optional variable Symbols
+    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc03") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc03") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc03") // optional
     // miuix-blur-android declares minSdk 33 (also transitive in miuix-glass-android).
 }
 ```
@@ -66,6 +64,7 @@ Guide: `docs/guide/theme.md`. Source (`top.yukonga.miuix.kmp.theme`): `MiuixThem
 - `ColorSchemeMode` options: `System`, `Light`, `Dark`, `MonetSystem`, `MonetLight`, `MonetDark`. Use fixed `lightColorScheme()`/`darkColorScheme()` only for fixed brand palettes or previews/tests.
 - **Monet & `ThemePaletteStyle.Cmf`**: With a non-null `keyColor` in a Monet mode, `colorsFromSeed` applies `ThemePaletteStyle.Cmf` using internal spec 2026 (`ThemeColorSpec` publicly exposes only `Spec2021` and `Spec2025` — do not invent `Spec2026`). With `keyColor == null`, Monet delegates to `platformDynamicColors(dark)` without forwarding palette/spec.
 - **Cutout fix & Indication**: Both `MiuixTheme` overloads install `ProvideDisplayCutoutFix` (gated via `LocalDisplayCutoutFixEnabled`) and supply theme-aware `pressAlpha`/`hoverAlpha`/`focusAlpha` on `MiuixIndication` (which draws its overlay *before* `drawContent()` and holds brief taps for ~200 ms). `MiuixTheme` also provides `MiuixOverscrollFactory` via `LocalOverscrollFactory`.
+- **OriginOS Dark Mode Adaptation (`docs/guide/theme.md`)**: If an Android system app provides both light and dark themes, add `<meta-data android:name="android.vivo_nightmode_support" android:value="false" />` inside `<application>` in `AndroidManifest.xml` to stop OriginOS forced-dark color conversion (`ColorSchemeMode.System` still follows system dark mode). (`VariableSymbolPainter` and `RuntimeShader` also include internal OriginOS/vivo guards.)
 
 ## Typography (`MiuixTheme.textStyles`)
 

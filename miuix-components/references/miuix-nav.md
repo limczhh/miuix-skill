@@ -1,12 +1,12 @@
 # `miuix-nav` Routing and Transitions
 
-Self-contained Compose Multiplatform routing runtime for `0.9.5-rc02` (`docs/guide/miuix-nav.md`, `miuix-nav/.../`). Do not confuse with AndroidX Navigation3 APIs.
+Self-contained Compose Multiplatform routing runtime for `0.9.5-rc03` (`docs/guide/miuix-nav.md`, `miuix-nav/.../`). Do not confuse with AndroidX Navigation3 APIs.
 
 Contents: [dependency & keys](#dependency-and-route-keys) · [NavDisplay & stack](#navdisplay-and-lifecycle) · [transitions & Expansion](#transitions-expansion-and-back-gestures) · [navigation chrome](#routing-vs-navigation-chrome) · [v1 boundaries](#v1-boundaries)
 
 ## Dependency and Route Keys
 
-Add `top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc02` (`miuix-nav-android` for Android-only). Persistent stack saving (`rememberNavBackStack`) uses `kotlinx.serialization`, so the **consumer module must apply the Kotlin Serialization compiler plugin** matching its Kotlin version (`kotlin("plugin.serialization")` or catalog alias).
+Add `top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc03` (`miuix-nav-android` for Android-only). Persistent stack saving (`rememberNavBackStack`) uses `kotlinx.serialization`, so the **consumer module must apply the Kotlin Serialization compiler plugin** matching its Kotlin version (`kotlin("plugin.serialization")` or catalog alias).
 
 ```kotlin
 @Serializable
@@ -56,7 +56,7 @@ NavDisplay(backStack = stack, transition = NavTransitions.expansion(containerCol
 }
 ```
 
-  - Destination page must paint an opaque background matching the resolved container color (resolved in order: `expansion(containerColor)`, `NavDisplayEffects.backdropColor`, source `containerColor`). Missing live same-window source or opaque color falls back to `MiuixDefault`.
+  - Destination page must paint an opaque background matching the resolved container color (resolved in order: `expansion(containerColor)`, `NavDisplayEffects.backdropColor`, source `containerColor`). `NavTransitionAnchor` reads live `cornerRadius`, `containerColor`, and `corners` from `NavTransitionSource` so source colors stay up to date across theme switches while covered/popping. Missing live same-window source or opaque color falls back to `MiuixDefault`.
   - On pop/return, the source needs visible area inside the container (otherwise centered shrink/fade). Provide a unique stable `sourceKey` per source inside the same origin->destination pair if recomposed while covered.
 - **`NavDisplayEffects`**: `enableCornerClip`, `cornerClipRadius` (`rememberNavSystemCornerRadius()` for full-screen host; keep `0.dp` on interior multi-pane `NavDisplay`), `cornerClipMode`, `dimAmount`, `blockInputDuringTransition`, `backdropColor`. Transitions whose `NavTransition.handlesCornerClip(scope)` is `true` (like `Expansion`) own their animated clip and automatically skip `enableCornerClip` while preserving `dimAmount`.
 - **Custom transitions & scopes**: `navDirectionalTransition(push, pop, predictivePop)` and `navGraphicsTransition(...)`. `LocalNavTransitionScope.current` (valid only inside a `NavDisplay` entry) provides coarse `isRunning` for composition plus `relativeDepth`, `role`, `change`, `gesture`, `settle`, `layoutSize`, `layoutDirection`, `density`, `entryKey`, `layoutPositionInWindow`, and `windowToLocal(...)` for deferred draw/graphicsLayer reads. `NavTransition` also offers `Modifier.transformContent(scope)`.

@@ -82,7 +82,7 @@ Box {
 }
 ```
 
-- **`ListPopupColumn` sizing**: Public in `miuix-ui/.../basic/ListPopup.kt`. Measures intrinsic widths from **up to the first 8 children** only, clamped to `200..288 dp` within available width — check long labels beyond item 8 (`ListPopupColumn` also attaches a non-interactive `verticalScrollBar` automatically; note `rememberListPopupLayoutInfo` became `internal` in `rc02`).
+- **`ListPopupColumn` sizing**: Public in `miuix-ui/.../basic/ListPopup.kt` (`rememberListPopupLayoutInfo` is `internal`). Measures intrinsic widths from **up to the first 8 children** only, clamped to `200..288 dp` within available width — check long labels beyond item 8 (`ListPopupColumn` also attaches a non-interactive `verticalScrollBar` automatically).
 - **Safe-area & host height cap**: `OverlayListPopup`, `WindowListPopup`, `OverlayCascadingListPopup`, `WindowCascadingListPopup`, `GlassPopup` family, and `Tooltip` clamp against `WindowInsets.systemBars.union(WindowInsets.displayCutout)` (+ `LocalWindowComponentFrame.current?.insets`) intersected with host bounds (`placementBounds`), so available safe-area space after margins always caps menu height on **both** `Overlay*` and `Window*` list popups even when `maxHeight` is supplied (and `DialogContentLayout` bottom inset takes `maxOf(ime, navBar, captionBar)`).
 - **Snackbar**: `docs/components/basic/snackbar.md` (`miuix-ui/.../basic/Snackbar.kt`). Keep the host outside covered popups/bars.
 

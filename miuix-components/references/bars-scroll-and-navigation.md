@@ -1,6 +1,6 @@
 # Bars, Scroll, Refresh, Pagers, and Navigation Chrome
 
-Read pinned official docs at `0.9.5-rc02` for full parameter tables; this reference retains nested-scroll topologies, inset flags, pager edge ownership, and parameter spelling traps.
+Read pinned official docs at `0.9.5-rc03` for full parameter tables; this reference retains nested-scroll topologies, inset flags, pager edge ownership, and parameter spelling traps.
 
 Contents: [TopAppBar](#top-app-bar-and-scrollbehavior) · [PullToRefresh & overscroll](#pulltorefresh-and-overscroll) · [ScrollBars](#scrollbars) · [TabRow & Pager](#tabrow-and-pager) · [BreadcrumbBar](#breadcrumbbar) · [Cards & SmallTitle](#cards-and-smalltitle) · [NavigationBar & Floating](#navigationbar-and-floatingnavigationbar)
 
@@ -103,5 +103,5 @@ Doc: `docs/components/basic/card.md`, `smalltitle.md`:
 ## NavigationBar and FloatingNavigationBar
 
 Doc: `docs/components/basic/navigationbar.md` (`NavigationBar.kt`):
-- Designed for **2–5 items**; `NavigationBarItem` is a `RowScope` extension (`NavigationBar { NavigationBarItem(...) }`), whereas `FloatingNavigationBarItem` is a top-level composable inside `FloatingNavigationBar`. Both take **`icon: ImageVector` and `label: String`** (not `itemIcon`!) and place `colors` before optional `badge` (use named `badge = { Badge { ... } }` if omitting `colors`). Note `NavigationRailItem` (`NavigationRail.kt`) also uses `icon: ImageVector, label: String` and has no `colors` parameter.
+- Designed for **2–5 items**; `NavigationBarItem` is a `RowScope` extension (`NavigationBar { NavigationBarItem(...) }`), whereas `FloatingNavigationBarItem` is a top-level composable inside `FloatingNavigationBar`. Both take **`icon: ImageVector` and `label: String`** (not `itemIcon`! Cache `MiuixIcons.Symbol.<Name>.toImageVector()` via `remember` when supplying symbols) and place `colors` before optional `badge` (use named `badge = { Badge { ... } }` if omitting `colors`). Note `NavigationRailItem` (`NavigationRail.kt`) also uses `icon: ImageVector, label: String` and has no `colors` parameter.
 - Put `FloatingNavigationBar` in `Scaffold.bottomBar` (not an arbitrary overlay box). Watch parameter spelling **`horizontalOutSidePadding`** (capital `S`, applied for `Alignment.Start` / `Alignment.End`). When `defaultWindowInsetsPadding = true` (default), it handles both horizontal cutout/nav-bar padding and bottom nav/caption spacing.
