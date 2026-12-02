@@ -64,7 +64,7 @@ Deviations require a concrete basis: user requirement, coherent project conventi
 ## Icons, Images, and Tags
 
 - Use Miuix icons; secondary-page Back uses localized `contentDescription` and the existing navigator; omit redundant descriptions on decorative icons next to equivalent text.
-- Standalone glyph actions use `IconButton` (preserve touch target); application/provider rows use **`40.dp`** icon boxes with **`8.dp`** rounded thumbnails and same-size placeholders (off-path decoding per [State & performance rules](state-and-performance.md#lists-and-image-loading)).
+- Standalone glyph actions use `IconButton` (preserve touch target); top-bar navigation/action icons use **`24.dp`** on ordinary bars and **`28.dp`** on Glass top bars (`GlassIconButton`). Application/provider rows use **`40.dp`** icon boxes with **`8.dp`** rounded thumbnails and same-size placeholders (off-path decoding per [State & performance rules](state-and-performance.md#lists-and-image-loading)).
 - Compact tags share one reusable component: **`10.dp`** horizontal / **`6.dp`** vertical inner padding, optional **`16.dp`** icon, **`4.dp`** icon-text gap, supporting text role, and press feedback only when interactive.
 
 ## Language and Accessibility

@@ -32,7 +32,7 @@ shell or page root
 
 | Ordinary component | Glass candidate | Preserve & adapt notes (check exact params in `miuix-components`) |
 |---|---|---|
-| `TopAppBar` + blur wrapper | `GlassTopAppBar` | Same `MiuixScrollBehavior` & back/actions; remove ordinary blur wrapper; pass foreground safe insets via `contentModifier`; `expandable = false` for compact wide header |
+| `TopAppBar` + blur wrapper | `GlassTopAppBar` | Same `MiuixScrollBehavior` & back/actions (`28.dp` top-bar button icons vs `24.dp` ordinary); remove ordinary blur wrapper; pass foreground safe insets via `contentModifier`; `expandable = false` for compact wide header |
 | `NavigationBar` / `FloatingNavigationBar` | `GlassNavigationBar` | Same coordinator & `selectedIndex`; convert to `GlassNavigationItem`; update bottom spacing policy |
 | `NavigationRail` | `GlassNavigationRail` | **Different overlay/morph layout** + `GlassNavigationRailState`: coordinate clearance & title obstruction from `progress`, keep outside recording |
 | `TabRow` / `TabRowWithContour` | `GlassTabRow` / `GlassScrollableTabRow` / `GlassSegmentedTabRow` | Share coordinator (`selectedIndex`/`onSelect` on Glass vs `selectedTabIndex`/`onTabSelected` on ordinary); hold intent lock on `GlassSegmentedTabRow`; turn off material via `surfaceAlpha = 0f` (`GlassTabRow` & `GlassScrollableTabRow` allow `Backdrop?`; `GlassSegmentedTabRow` requires non-null `Backdrop`) |
