@@ -1,20 +1,18 @@
 # Miuix Skills
 
-为 AI 编程助手提供的 **Miuix `0.9.5-rc04`**（Compose Multiplatform / Android / Desktop）开发套件，以插件形式打包两个职责分工明确的 Skill：
+辅助 AI Agent 开发 **Miuix Compose** 界面的两个 Skill：
 
 | Skill | 帮你解决什么问题 | 入口 |
 |---|---|---|
-| **miuix-components**（组件路书） | 选组件、查真实 API/包名/模块依赖、修编译错误、核对宿主与降级行为 | [miuix-components/SKILL.md](./miuix-components/SKILL.md) |
-| **miuix-guidelines**（页面规范） | 设计页面骨架、导航与 Pager、状态归属、Insets、滚动联动与 UI 审查 | [miuix-guidelines/SKILL.md](./miuix-guidelines/SKILL.md) |
+| **miuix-components**（组件路书） | 选组件、查真实 API、配模块依赖、修编译报错，以及处理相关问题 | [miuix-components/SKILL.md](./miuix-components/SKILL.md) |
+| **miuix-guidelines**（页面规范） | 规划页面布局、多页导航、滚动联动、使用习惯规范与界面检查 | [miuix-guidelines/SKILL.md](./miuix-guidelines/SKILL.md) |
 
-> 本套件面向 Miuix **`0.9.5-rc04`**（固定标签 `v0.9.5-rc04` / 提交 `02da384033196e9e26cf1e2c663634e848383c5a`）。旧项目需要升级时，直接让 AI 对照 [RC04 迁移指南](./miuix-components/references/rc04-migration.md) 处理即可。
+> 当前面向 Miuix **`0.9.5-rc04`**（tag `v0.9.5-rc04` / commit `02da384033196e9e26cf1e2c663634e848383c5a`）。需要升级旧项目时，直接让 AI 对照 [RC04 迁移指南](./miuix-components/references/rc04-migration.md) 处理即可。
 
-## 当前版本覆盖亮点（`0.9.5-rc04`）
+## 写在前面
 
-- **依赖、主题与平台兼容**：`ThemeController`、Scaffold 宿主要求、OriginOS 深色适配与 Android API 24/33 边界 → [依赖与主题](./miuix-components/references/setup-and-theme.md)
-- **可变符号图标与视觉效果**：`miuix-icons-symbol`（`MiuixIcons.Symbol.*` / `Symbol` / `rememberSymbolPainter`）、`miuix-blur`、`TiltLight` 与 `Squircle` → [效果与图标](./miuix-components/references/effects-and-icons.md)
-- **Glass 组件与模糊降级**：22 个 Glass 组件接入、`GlassBottomSheet`、`Backdrop` 录制与运行时降级 → [Glass 组件](./miuix-components/references/glass-and-blur.md) / [Glass 采用策略](./miuix-guidelines/references/glass-adoption.md)
-- **多页导航与页面骨架**：`FloatingNavigationBar`、`HorizontalPager` 与 `miuix-nav` 路由规划 → [应用壳规范](./miuix-guidelines/references/app-shell-and-navigation.md) / [miuix-nav](./miuix-components/references/miuix-nav.md)
+- [Miuix](https://github.com/compose-miuix-ui/miuix) 是社区开源的 Compose Multiplatform 组件库，提供 **Xiaomi HyperOS 设计风格** 与原生样式体验，**并不是小米官方开源的组件库**。
+- `miuix-guidelines` 是尽可能还原小米系统应用风格的设计指导，不是 Miuix 组件库规定的写法。如果和你的习惯或要求冲突，直接让 AI 按你的想法修改，不用被它框死。
 
 ## 安装与更新
 
@@ -74,32 +72,19 @@ cp -R ~/.codex/skill-sources/miuix-skill/miuix-components ~/.codex/skill-sources
 
 ## 怎么让 AI 帮你干活
 
-安装后**不需要**自己先记组件名，也**不需要**指定看哪份参考文档。直接用自然语言说明目标界面、平台或问题，AI 会自动选择对应的 Skill 并核对固定版本源码：
+不用自己记组件名，也不用手动指定看哪个文档。直接描述你想做的界面、平台或遇到的问题，AI 会自己挑选对应的 Skill 去查资料和源码：
 
 - **设计或整理页面**：
   > 我想做一个 Miuix 设置页面，顶部大标题随滚动收起，下面分卡片放开关和选项，帮我搭好骨架。
   >
   > 主页有 3 个 Tab，我想加底部悬浮导航栏，并让列表内容延伸到底栏和状态栏下面。
 - **查用法或修报错**：
-  > 我想在 TopAppBar 右上角放一个排序图标菜单，用最新的可变符号图标，给出能直接编译的写法和依赖。
+  > 我想在顶部栏右上角加一个排序下拉菜单，帮我把图标和依赖一起配好。
   >
-  > 帮我检查这个页面接入 Glass 效果后为什么不模糊，怎么保证不支持设备上正常降级。
+  > 帮我检查这个页面接入 Glass 效果后为什么不模糊，怎么保证不支持的设备上正常降级。
 - **迁移老版本代码**：
   > 这个项目之前用的是旧版 Miuix，帮我升级到 `0.9.5-rc04` 并替换掉过时的图标和弹层用法。
 
-## 仓库结构
+---
 
-```text
-miuix-skill/
-├── .agents/plugins/marketplace.json    # 插件分发清单
-├── .codex-plugin/plugin.json           # Codex 插件元信息
-├── miuix-components/                   # 组件 API、模块与版本基线（11 文件）
-│   ├── SKILL.md
-│   └── references/                     # catalog / setup / controls / bars / overlays / glass / effects / nav / migration / verification
-└── miuix-guidelines/                   # 页面规范与设计红线（9 文件）
-    ├── SKILL.md
-    └── references/                     # workflows / app-shell / layout / glass-adoption / rules/*
-```
-
-- 上游仓库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（基线：[v0.9.5-rc04 docs](https://github.com/compose-miuix-ui/miuix/tree/02da384033196e9e26cf1e2c663634e848383c5a/docs)）
-- 当前维护范围：仅 Miuix `0.9.5-rc04`（其他版本不在本仓库维护范围内）
+上游组件库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（[当前文档基线](https://github.com/compose-miuix-ui/miuix/tree/02da384033196e9e26cf1e2c663634e848383c5a/docs)）
