@@ -1,6 +1,6 @@
 # Glass Components and Blur Controls
 
-Use when the user asks for Glass, translucent, frosted, or backdrop-sampled UI, or when diagnosing blur toggles and runtime fallbacks (`0.9.5-rc03`). For custom Blur shaders, TiltLight, Squircle, and Variable Symbols, see [Effects & icons](effects-and-icons.md).
+Use when the user asks for Glass, translucent, frosted, or backdrop-sampled UI, or when diagnosing blur toggles and runtime fallbacks (`0.9.5-rc04`). For custom Blur shaders, TiltLight, Squircle, and Variable Symbols, see [Effects & icons](effects-and-icons.md).
 
 Contents: [recording contract](#background-sampling-contract) · [bars, nav & tabs](#glass-bars-navigation-and-tabs) · [actions & cards](#glass-actions-and-cards) · [dialogs, sheets & adapters](#glass-overlays-and-glasscard) · [BoxScope popups](#boxscope-glass-popups) · [search & text field](#glass-search-and-text-input) · [modifiers & adapters](#low-level-surfaces-and-adapters) · [blur & fallback matrix](#blur-controls-and-fallback-matrix)
 

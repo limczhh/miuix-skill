@@ -1,15 +1,15 @@
 # Miuix Skills
 
-为 AI 编程助手提供的 **Miuix `0.9.5-rc03`**（Compose Multiplatform / Android / Desktop）开发套件，以插件形式打包两个职责分工明确的 Skill：
+为 AI 编程助手提供的 **Miuix `0.9.5-rc04`**（Compose Multiplatform / Android / Desktop）开发套件，以插件形式打包两个职责分工明确的 Skill：
 
 | Skill | 帮你解决什么问题 | 入口 |
 |---|---|---|
 | **miuix-components**（组件路书） | 选组件、查真实 API/包名/模块依赖、修编译错误、核对宿主与降级行为 | [miuix-components/SKILL.md](./miuix-components/SKILL.md) |
 | **miuix-guidelines**（页面规范） | 设计页面骨架、导航与 Pager、状态归属、Insets、滚动联动与 UI 审查 | [miuix-guidelines/SKILL.md](./miuix-guidelines/SKILL.md) |
 
-> 本套件面向 Miuix **`0.9.5-rc03`**（固定标签 `v0.9.5-rc03` / 提交 `9620ddbad3d8d23e25eb3bfc314545ba7bad595e`）。旧项目需要升级时，直接让 AI 对照 [RC03 迁移指南](./miuix-components/references/rc03-migration.md) 处理即可。
+> 本套件面向 Miuix **`0.9.5-rc04`**（固定标签 `v0.9.5-rc04` / 提交 `02da384033196e9e26cf1e2c663634e848383c5a`）。旧项目需要升级时，直接让 AI 对照 [RC04 迁移指南](./miuix-components/references/rc04-migration.md) 处理即可。
 
-## 当前版本覆盖亮点（`0.9.5-rc03`）
+## 当前版本覆盖亮点（`0.9.5-rc04`）
 
 - **依赖、主题与平台兼容**：`ThemeController`、Scaffold 宿主要求、OriginOS 深色适配与 Android API 24/33 边界 → [依赖与主题](./miuix-components/references/setup-and-theme.md)
 - **可变符号图标与视觉效果**：`miuix-icons-symbol`（`MiuixIcons.Symbol.*` / `Symbol` / `rememberSymbolPainter`）、`miuix-blur`、`TiltLight` 与 `Squircle` → [效果与图标](./miuix-components/references/effects-and-icons.md)
@@ -85,7 +85,7 @@ cp -R ~/.codex/skill-sources/miuix-skill/miuix-components ~/.codex/skill-sources
   >
   > 帮我检查这个页面接入 Glass 效果后为什么不模糊，怎么保证不支持设备上正常降级。
 - **迁移老版本代码**：
-  > 这个项目之前用的是旧版 Miuix，帮我升级到 `0.9.5-rc03` 并替换掉过时的图标和弹层用法。
+  > 这个项目之前用的是旧版 Miuix，帮我升级到 `0.9.5-rc04` 并替换掉过时的图标和弹层用法。
 
 ## 仓库结构
 
@@ -101,5 +101,5 @@ miuix-skill/
     └── references/                     # workflows / app-shell / layout / glass-adoption / rules/*
 ```
 
-- 上游仓库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（基线：[v0.9.5-rc03 docs](https://github.com/compose-miuix-ui/miuix/tree/9620ddbad3d8d23e25eb3bfc314545ba7bad595e/docs)）
-- 当前维护范围：仅 Miuix `0.9.5-rc03`（其他版本不在本仓库维护范围内）
+- 上游仓库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（基线：[v0.9.5-rc04 docs](https://github.com/compose-miuix-ui/miuix/tree/02da384033196e9e26cf1e2c663634e848383c5a/docs)）
+- 当前维护范围：仅 Miuix `0.9.5-rc04`（其他版本不在本仓库维护范围内）
