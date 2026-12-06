@@ -7,7 +7,7 @@
 | **miuix-components**（组件路书） | 选组件、查真实 API、配模块依赖、修编译报错，以及处理相关问题 | [miuix-components/SKILL.md](./miuix-components/SKILL.md) |
 | **miuix-guidelines**（页面规范） | 规划页面布局、多页导航、滚动联动、使用习惯规范与界面检查 | [miuix-guidelines/SKILL.md](./miuix-guidelines/SKILL.md) |
 
-> 当前面向 Miuix **`0.9.5-rc04`**（tag `v0.9.5-rc04` / commit `02da384033196e9e26cf1e2c663634e848383c5a`）。需要升级旧项目时，直接让 AI 对照 [RC04 迁移指南](./miuix-components/references/rc04-migration.md) 处理即可。
+> 当前面向 Miuix **`0.9.5-rc05`**（tag `v0.9.5-rc05` / commit `a5e9370f2d553ff5c5c2c559df088a4312b0eced`）。需要升级旧项目时，直接让 AI 对照 [RC05 迁移指南](./miuix-components/references/rc05-migration.md) 处理即可。
 
 ## 写在前面
 
@@ -83,8 +83,8 @@ cp -R ~/.codex/skill-sources/miuix-skill/miuix-components ~/.codex/skill-sources
   >
   > 帮我检查这个页面接入 Glass 效果后为什么不模糊，怎么保证不支持的设备上正常降级。
 - **迁移老版本代码**：
-  > 这个项目之前用的是旧版 Miuix，帮我升级到 `0.9.5-rc04` 并替换掉过时的图标和弹层用法。
+  > 这个项目之前用的是旧版 Miuix，帮我升级到 `0.9.5-rc05` 并替换掉过时的图标和弹层用法。
 
 ---
 
-上游组件库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（[当前文档基线](https://github.com/compose-miuix-ui/miuix/tree/02da384033196e9e26cf1e2c663634e848383c5a/docs)）
+上游组件库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（[当前文档基线](https://github.com/compose-miuix-ui/miuix/tree/a5e9370f2d553ff5c5c2c559df088a4312b0eced/docs)）

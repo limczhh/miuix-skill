@@ -1,6 +1,6 @@
 # Controls, Inputs, Preferences, and Menus
 
-Read official docs at pinned `0.9.5-rc04` (`docs/components/basic/...`, `docs/components/extended/...`) for full parameter tables; this reference retains selection boundaries, overload traps, and host contracts.
+Read official docs at pinned `0.9.5-rc05` (`docs/components/basic/...`, `docs/components/extended/...`) for full parameter tables; this reference retains selection boundaries, overload traps, and host contracts.
 
 Contents: [buttons & actions](#buttons-and-floating-actions) · [TextField](#textfield) · [progress](#progress-indicators) · [controls & pickers](#selection-controls-and-pickers) · [search](#searchbar-inputfield-and-searchclearbutton) · [preference vs menu](#choose-a-preference-or-menu-family) · [preference & menu contracts](#preference-and-menu-contracts)
 

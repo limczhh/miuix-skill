@@ -52,8 +52,8 @@ OverlayDialog(
   - `maxWidth: Dp = DialogDefaults.MaxWidth` bounds tablet/desktop stretch.
   - `largeScreen: Boolean? = null` overrides centered scale/fade vs bottom-attached slide (`null` auto-detects at `840.dp` wide × `480.dp` high). Centered uses `DialogDefaults.CornerRadius` (`32.dp`); bottom-attached derives screen corner radius clamped to `32..48 dp` unless `cornerRadius: Dp?` is set.
 - **Motion presets**:
-  - `OverlayDialog` & `WindowDialog` accept `motion: DialogMotion = DialogMotion.Default` (`Default` or `Glass`).
-  - `OverlayBottomSheet`, `WindowBottomSheet`, and public `BottomSheetOverlayLayout` (`miuix-ui/.../layout/BottomSheetContentLayout.kt`) accept `motion: SheetMotion = SheetMotion.Default` (`Default` or `Glass`). Bottom sheets extend directly on upward overscroll.
+  - `OverlayDialog` & `WindowDialog` accept `motion: DialogMotion = DialogMotion.Default` (`Default` or `Glass`; centered `largeScreen` `DialogMotion.Glass` shares `DialogMotion.Default`'s scale/fade, while bottom-attached `Glass` uses slide springs).
+  - `OverlayBottomSheet`, `WindowBottomSheet`, and public `BottomSheetOverlayLayout` (`miuix-ui/.../layout/BottomSheetContentLayout.kt`) accept `motion: SheetMotion = SheetMotion.Default` (`Default` or `Glass`) and default background `BottomSheetDefaults.backgroundColor()`. Bottom sheets extend directly on upward overscroll.
 - **Sheet header rule**: On `OverlayBottomSheet`, `WindowBottomSheet`, and `GlassBottomSheet`, the header reserves vertical space if **any** of `title`, `startAction`, or `endAction` is non-null (including `title = ""`); the drag handle is unaffected.
 - **Typed `surface` slots (`Overlay*` only)**: `OverlayDialog` (`dimColor`, `DialogSurfaceScope`) and `OverlayBottomSheet` (`dimColor`, `BottomSheetSurfaceScope` with `isOverscroll`) support custom surface adapters; `Window*` counterparts do **not** expose `surface` slots. Pair `glassDialogSurface`/`glassBottomSheetSurface` with `motion = DialogMotion.Glass`/`SheetMotion.Glass`. Cascading list popups & icon cascading menus use separate `(Shape) -> Modifier` surface overloads.
 

@@ -1,6 +1,6 @@
 # Custom Blur, Material, Squircle, and Variable Symbols
 
-Use for variable symbol icons (`miuix-icons-symbol`, `MiuixIcons.Symbol.*`), low-level `miuix-blur` / `miuix-material` rendering pipelines, `EdgeStroke` / `TiltLight`, and `miuix-squircle` continuous corners at pinned `0.9.5-rc04`.
+Use for variable symbol icons (`miuix-icons-symbol`, `MiuixIcons.Symbol.*`), low-level `miuix-blur` / `miuix-material` rendering pipelines, `EdgeStroke` / `TiltLight`, and `miuix-squircle` continuous corners at pinned `0.9.5-rc05`.
 
 Contents: [Icons](#icons) · [Custom blur pipelines](#custom-blur-pipelines) · [Material & edge strokes](#material-and-edge-strokes) · [Squircle](#squircle)
 
@@ -8,7 +8,7 @@ Contents: [Icons](#icons) · [Custom blur pipelines](#custom-blur-pipelines) · 
 
 Guide: `docs/guide/icons.md`; sources: `miuix-core/.../icon/MiuixIcons.kt`, `miuix-icons-symbol/.../icon/symbol/`, `miuix-icons-symbol/.../symbol/`.
 
-- **Module & imports (`miuix-icons-symbol`)**: Add `top.yukonga.miuix.kmp:miuix-icons-symbol:0.9.5-rc04` explicitly when app code uses built-in icons (`miuix-ui`/`miuix-preference`/`miuix-glass` pull it via `implementation` only). Import `top.yukonga.miuix.kmp.icon.MiuixIcons` together with each needed symbol property from `top.yukonga.miuix.kmp.icon.symbol.<Name>` (581 continuously variable symbols, DCE-friendly per-symbol imports).
+- **Module & imports (`miuix-icons-symbol`)**: Add `top.yukonga.miuix.kmp:miuix-icons-symbol:0.9.5-rc05` explicitly when app code uses built-in icons (`miuix-ui`/`miuix-preference`/`miuix-glass` pull it via `implementation` only). Import `top.yukonga.miuix.kmp.icon.MiuixIcons` together with each needed symbol property from `top.yukonga.miuix.kmp.icon.symbol.<Name>` (580 continuously variable symbols, DCE-friendly per-symbol imports).
 - **Exact symbol names**: Common symbols in `MiuixIcons.Symbol` include **`Ok`**, **`Next`**, **`Close1`/`Close2`/`Close3`**, **`Sort1`/`Sort2`**, **`CallOutMenu`**, **`SearchBoxClear`**, `Back`, `Search`, `Sidebar`, `SidebarExpand`, `TopNavigation`, `Settings`, and `XiaomiListen` — verify exact names in `docs/guide/icons.md` or `miuix-icons-symbol/.../icon/symbol/` instead of guessing Material-style names (`Check`, `ArrowRight`, `Close`, `Sort`).
 - **Three rendering paths (`top.yukonga.miuix.kmp.symbol`)** and **`SymbolWeights`** (`150f..700f`: `Min = 150f`, `Light = 250f`, `Normal = 305f`, `Regular = 330f` default, `Medium = 430f`, `Demibold = 500f`, `Max = 700f`):
   - **`Symbol(symbol, contentDescription, modifier, weight = symbol.defaultWeight, tint = Color.Unspecified)`** (plus draw-phase `weight: () -> Float, tint: ColorProducer?` overload): when `tint == Color.Unspecified`, colored symbols use `symbol.defaultColor` and monochrome symbols default to **`Color.Black`** (explicitly pass `MiuixTheme.colorScheme.*` or use `Icon`).
