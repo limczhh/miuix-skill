@@ -1,21 +1,21 @@
 # Source Verification and Example Map
 
-Use only when pinned docs lack a needed declaration, source is locally modified/overridden, or Kotlin implementation details decide runtime behavior (`0.9.5-rc05` at `a5e9370f2d553ff5c5c2c559df088a4312b0eced`).
+Use to verify Miuix declarations, closed internal constraints, runtime behavior, and standard `Demo`/`example/` patterns against pinned `0.9.5-rc05` source (`a5e9370f2d553ff5c5c2c559df088a4312b0eced`).
 
-Contents: [escalation gate](#api-verification-gate) · [evidence labels](#verification-labels) · [supporting source](#supporting-source-index) · [Example app](#example-app-map)
+Contents: [verification gate](#api-verification-gate) · [evidence labels](#verification-labels) · [supporting source](#supporting-source-index) · [Example app](#example-app-map)
 
 ## API Verification Gate
 
-1. **Docs first**: Check [Catalog](catalog.md) and read the component's official `docs/...` Markdown before touching Kotlin source. Reuse verified evidence while target build inputs stay unchanged.
-2. **Escalate selectively**: Inspect only the conflicting/missing Kotlin declaration and required implementation branch via pinned raw URL, `git show v0.9.5-rc05:<path>`, or attached `-sources.jar` (prefer the target's actual resolved source if customized/substituted). Do not reread whole modules or switch to unpinned `main`.
-3. **Check 4 invariants**: Public module/package & source set -> exact overload parameters/defaults & opt-ins -> host/insets/lifecycle/back behavior -> compile affected target when available.
+1. **Route with local refs & Catalog**: Check `references/` and [Catalog](catalog.md) first to select high-level packaged wrappers, spot documented hard limits (e.g., `GlassSearchOverlay`), and look up exact `.kt`, `docs/demo/...`, and `example/...` paths.
+2. **Read `.kt` source & demos**: Inspect the component's `.kt` declaration/implementation and `docs/demo/...` or `example/...` directly via **pinned GitHub Raw URL** or **local Miuix checkout (`git show v0.9.5-rc05:<path>`)** before writing unfamiliar components, `miuix-glass`/`miuix-nav`/`Overlay*` choreography, or custom adapters. Do not switch to unpinned `main`.
+3. **Check 4 invariants**: Public module/package & source set -> exact overload parameters/defaults & closed internal state -> host/insets/lifecycle/back behavior -> compile affected target when available. If neither Raw URL nor a local checkout is reachable, report `API verification blocked` instead of guessing.
 
 ## Verification Labels
 
 | Label | Meaning | Does NOT prove |
 |---|---|---|
 | `catalog-verified` | Maintained fact checked against pinned `rc05` doc/source | Unlisted params, custom target overrides, compilation, runtime |
-| `target-source-verified` | Inspected in the target project's actual resolved source | Compilation or device behavior |
+| `target-source-verified` | Inspected in pinned `.kt` source / local checkout (or target local override) | Compilation or device behavior |
 | `compile-verified` | Affected target compiled with the exact call | Visual/gesture/platform rendering |
 | `runtime-verified` | Exercised on the target platform/runtime | Unexercised themes/screen sizes/platforms |
 | `API verification blocked` | Source/artifact unreachable for an unverified symbol | That a guessed API exists |
@@ -36,7 +36,7 @@ Contents: [escalation gate](#api-verification-gate) · [evidence labels](#verifi
 | `miuix-blur/.../blur/`, `miuix-material/.../material/`, `miuix-squircle/.../squircle/` | Effect pipelines, shaders, caches (`internal/` subpackages are non-public) |
 | `miuix-core/.../icon/MiuixIcons.kt`, `miuix-icons-symbol/.../symbol/` | `MiuixIcons.Symbol`, `Symbol`, `VariableSymbol`, `VariableSymbolPainter`, `rememberSymbolPainter`, `toImageVector` |
 | `miuix-preference/.../popup/` | Lower-level dropdown popups/dialogs & `DropdownEntriesContent.kt` (internal) |
-| `miuix-nav/.../core/LocalNavTransitionScope.kt`, `.../transition/NavTransitionSource.kt`, `NavTransitionAnchor.kt`, `.../state/NavEntryViewModel.kt` | `LocalNavTransitionScope`, route-bound `navTransitionSource`, `NavTransitionCorners`, entry `SavedStateHandle`/ViewModel stores |
+| `miuix-nav/.../nav/core/LocalNavTransitionScope.kt`, `.../nav/transition/NavTransitionSource.kt`, `NavTransitionAnchor.kt`, `.../nav/state/NavEntryViewModel.kt` | `LocalNavTransitionScope`, route-bound `navTransitionSource`, `NavTransitionCorners`, entry `SavedStateHandle`/ViewModel stores |
 
 ## Example App Map
 

@@ -1,6 +1,6 @@
 # Controls, Inputs, Preferences, and Menus
 
-Read official docs at pinned `0.9.5-rc05` (`docs/components/basic/...`, `docs/components/extended/...`) for full parameter tables; this reference retains selection boundaries, overload traps, and host contracts.
+Inspect pinned `0.9.5-rc05` `.kt` source and `docs/demo/` (plus `docs/components/basic/...`, `docs/components/extended/...`) via Raw URL or local checkout for full signatures and implementation details; this reference maps selection boundaries, overload traps, and host contracts.
 
 Contents: [buttons & actions](#buttons-and-floating-actions) · [TextField](#textfield) · [progress](#progress-indicators) · [controls & pickers](#selection-controls-and-pickers) · [search](#searchbar-inputfield-and-searchclearbutton) · [preference vs menu](#choose-a-preference-or-menu-family) · [preference & menu contracts](#preference-and-menu-contracts)
 
@@ -65,6 +65,8 @@ SearchBar(
     onExpandedChange = { expanded = it },
 ) { /* Expanded results */ }
 ```
+
+- **`SearchBar` + `InputField` vs `GlassSearchOverlay`**: `InputField` exposes caller-controlled `query`, `onQueryChange`, `onSearch` (`ImeAction.Search`), and `color = Color.Transparent` without painting an opaque full-screen `surface` behind results — use `SearchBar` (or custom `BasicTextField` + `glassPanel`) instead of `GlassSearchOverlay` whenever suggestion write-back, `onSearch`, or wallpaper visibility is needed.
 
 ## Choose a Preference or Menu Family
 

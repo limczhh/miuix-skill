@@ -1,6 +1,6 @@
 # Bars, Scroll, Refresh, Pagers, and Navigation Chrome
 
-Read pinned official docs at `0.9.5-rc05` for full parameter tables; this reference retains nested-scroll topologies, inset flags, pager edge ownership, and parameter spelling traps.
+Inspect pinned `0.9.5-rc05` `.kt` source and `docs/demo/` or `example/` (plus `docs/components/basic/...`) via Raw URL or local checkout for full signatures and implementation details; this reference maps nested-scroll topologies, inset flags, pager edge ownership, and parameter spelling traps.
 
 Contents: [TopAppBar](#top-app-bar-and-scrollbehavior) · [PullToRefresh & overscroll](#pulltorefresh-and-overscroll) · [ScrollBars](#scrollbars) · [TabRow & Pager](#tabrow-and-pager) · [BreadcrumbBar](#breadcrumbbar) · [Cards & SmallTitle](#cards-and-smalltitle) · [NavigationBar & Floating](#navigationbar-and-floatingnavigationbar)
 

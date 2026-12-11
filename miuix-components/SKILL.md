@@ -11,13 +11,18 @@ description: "Use when implementing, migrating, debugging, or fixing compile err
 - Do not maintain multi-version branches or change target dependencies without explicit authorization; report a different resolved version as out of scope.
 - Compose/page architecture, spacing profiles, and visual rules belong to `miuix-guidelines`.
 
-## Documentation-First Resolution
+## Source-First Resolution
 
-Read **only** the local reference file(s) matching the task first — local files under `references/` already hold `0.9.5-rc05`-verified imports, signatures, overloads, defaults, host traps, and fallbacks. **Do NOT re-read all reference files or fetch upstream docs/Kotlin source for APIs already documented locally.** Escalate to upstream `docs/...` or Kotlin source only when a required declaration is missing from `references/` or to diagnose a real compile/behavior mismatch:
-- Remote raw URL: `https://raw.githubusercontent.com/compose-miuix-ui/miuix/a5e9370f2d553ff5c5c2c559df088a4312b0eced/<path>`
-- Local checkout: `git show v0.9.5-rc05:<path>` (or `git show a5e9370f2d553ff5c5c2c559df088a4312b0eced:<path>`)
-
-Official Markdown owns full exhaustive parameter tables; local `references/` own concise signatures, integration boundaries, defaults, host/lifecycle pitfalls, fallbacks, and upgrade deltas.
+Read the matching local `references/` file(s) first to pick the right module, prefer high-level wrappers, avoid known traps/closed limits, and locate exact upstream file paths (avoid bulk-reading unrelated `references/` files).
+- **Prefer packaged wrappers first**: choose high-level components (`GlassIconDropdownMenu`, `OverlayIconDropdownMenu`, `OverlayIconCascadingDropdownMenu`, `SearchBar`, `*Preference`) before hand-assembling low-level primitives (`GlassTransformPopup` + `GlassSecondaryPopup`, `OverlayListPopup`) unless custom content/layout requires them.
+- **Read actual Kotlin source (`.kt`) and `docs/demo/` / `example/` before writing code**: local `references/` cannot enumerate every parameter, overload, or pattern. Before implementing unfamiliar components, `miuix-glass`, `miuix-nav`, `miuix-blur`, `Overlay*`/`Window*`, custom callbacks/modifiers, or non-trivial state/animation choreography, inspect the pinned `v0.9.5-rc05` `.kt` implementation and Demo/Example via one of these two reliable channels only:
+  - **GitHub Raw URL**: `https://raw.githubusercontent.com/compose-miuix-ui/miuix/a5e9370f2d553ff5c5c2c559df088a4312b0eced/<path>`
+  - **Local Miuix checkout** (if present): `git show v0.9.5-rc05:<path>` (or `git show a5e9370f2d553ff5c5c2c559df088a4312b0eced:<path>`)
+- **Expand shorthand `<path>` before fetching** (prevent 404s):
+  - `<module>/.../<Rest>.kt` -> `<module>/src/commonMain/kotlin/top/yukonga/miuix/kmp/<Rest>.kt` (`miuix-window` uses `src/desktopMain/...`)
+  - `docs/demo/<File>.kt` -> `docs/demo/src/commonMain/kotlin/<File>.kt`; bare `glass*.md` -> `docs/components/glass/glass*.md`
+  - `example/shared/.../<Rest>.kt` -> `example/shared/src/commonMain/kotlin/<Rest>.kt` (**no** `top/yukonga/...` package directory in `example/shared`)
+- Official `docs/...` Markdown supplements parameter tables, while `.kt` + `docs/demo/` / `example/` remain the ground truth for internal constraints, closed state, and choreography. Do not switch to unpinned `main`, and if neither Raw URL nor a local checkout is reachable, mark unverified APIs `API verification blocked` instead of guessing Material-style parameters.
 
 ## Direct Routes
 
@@ -40,7 +45,7 @@ Avoid these common compile/runtime mistakes when writing Miuix `0.9.5-rc05`:
 - **Theme tokens**: Read `MiuixTheme.textStyles.<role>` (`title1..4`, `headline1..2`, `subtitle`, `main`, `paragraph`, `body1..2`, `button`, `footnote1..2`) and `MiuixTheme.colorScheme.<role>` — there is no `MiuixTheme.typography` or `.colors`.
 - **Keep popups composed**: Never wrap `Overlay*`, `Window*`, `GlassDialog`, or `GlassBottomSheet` in `if (show)` — keep them composed with `show: Boolean` so exit animations and `onDismissFinished` complete.
 - **Buttons & inputs**: `ButtonDefaults` owns both `Button` and `TextButton` (`buttonColors(color = ...)` / `buttonColorsPrimary()` / `textButtonColors()` / `textButtonColorsPrimary()`, no `TextButtonDefaults`, no `containerColor`). Use `TextField(state = rememberTextFieldState(), label = ...)` (no `placeholder`/`isError`/`supportingText`), `Checkbox(state = ToggleableState(checked), onClick = ...)`, and `Card(cornerRadius, insideMargin)` (no `shape`/`elevation`/`border`).
-- **Preferences, menus & nav bars**: Rows use `startAction`/`endActions`/`bottomAction`; `OverlayDropdownMenu`/`OverlayIconDropdownMenu` manage expanded state internally (no `expanded` input parameter); `NavigationBarItem` and `FloatingNavigationBarItem` take `icon: ImageVector` (pass `.toImageVector()` for `MiuixIcons.Symbol.*`, not `itemIcon`); `TabRow` takes `selectedTabIndex`/`onTabSelected` whereas `GlassTabRow` / `GlassScrollableTabRow` / `GlassSegmentedTabRow` take `selectedIndex`/`onSelect`.
+- **Preferences, menus & nav bars**: Rows use `startAction`/`endActions`/`bottomAction`; `OverlayDropdownMenu`/`OverlayIconDropdownMenu` manage expanded state internally (no `expanded` input parameter); for Glass icon/cascading menus prefer `GlassIconDropdownMenu` (only hand-wire `GlassTransformPopup` + `GlassSecondaryPopup` for custom non-menu panels); `GlassSearchOverlay` closes `TextFieldState` (no write-back), hardcodes `ImeAction.Done` (no `onSearch`), and paints an opaque `surface`; `NavigationBarItem` and `FloatingNavigationBarItem` take `icon: ImageVector` (pass `.toImageVector()` for `MiuixIcons.Symbol.*`, not `itemIcon`); `TabRow` takes `selectedTabIndex`/`onTabSelected` whereas `GlassTabRow` / `GlassScrollableTabRow` / `GlassSegmentedTabRow` take `selectedIndex`/`onSelect`.
 - **Variable Symbols (`miuix-icons-symbol`)**: Add `miuix-icons-symbol` explicitly when referencing icons in app code (`miuix-ui` does not re-export it via `api`); import `MiuixIcons` + `top.yukonga.miuix.kmp.icon.symbol.*` and render via `Symbol(...)`, `Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.<Name>), ...)`, or cached `.toImageVector()` (exact names include `Ok`, `Next`, `Close1`, `Sort1`, `CallOutMenu` — do not guess Material names like `Check`/`ArrowRight`/`Close`/`Sort`).
 
 ## Delivery Contract

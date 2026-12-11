@@ -38,5 +38,5 @@ Read [scope, exceptions & topic routing](references/rules/design-system.md#requi
 ## Implementation and Code Delivery
 
 1. Reuse existing theme, route, state, inset, and host owners before introducing new wrappers; build greenfield multi-page shells with real typed routes, placeholder sibling pages, and one selection coordinator before adding per-page polish.
-2. Verify all concrete Miuix symbols, overloads, Defaults, and version-specific flags via `miuix-components` before emitting target code (rely on `miuix-components/references/` first; escalate to upstream source only for uncovered symbols).
+2. Verify all concrete Miuix symbols, overloads, Defaults, closed constraints, and choreography via `miuix-components` before emitting target code (route via `miuix-components/references/` first, then inspect pinned upstream `.kt` source & `Demo`/`example/` via GitHub Raw URL or local checkout rather than guessing).
 3. Keep conformance, API verification, compilation, rendered visuals, and performance separate in reports; state unverified runtime/visual checks cleanly rather than assuming compilation proves rendering.

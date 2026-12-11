@@ -1,6 +1,6 @@
 # Glass Components and Blur Controls
 
-Use when the user asks for Glass, translucent, frosted, or backdrop-sampled UI, or when diagnosing blur toggles and runtime fallbacks (`0.9.5-rc05`). For custom Blur shaders, TiltLight, Squircle, and Variable Symbols, see [Effects & icons](effects-and-icons.md).
+Use when the user asks for Glass, translucent, frosted, or backdrop-sampled UI, or when diagnosing blur toggles and runtime fallbacks (`0.9.5-rc05`). Inspect `miuix-glass/.../glass/*.kt` and `docs/demo/` or `example/` (`glass*.md` lives under `docs/components/glass/`) for full signatures and motion details. For custom Blur shaders, TiltLight, Squircle, and Variable Symbols, see [Effects & icons](effects-and-icons.md).
 
 Contents: [recording contract](#background-sampling-contract) · [bars, nav & tabs](#glass-bars-navigation-and-tabs) · [actions & cards](#glass-actions-and-cards) · [dialogs, sheets & adapters](#glass-overlays-and-glasscard) · [BoxScope popups](#boxscope-glass-popups) · [search & text field](#glass-search-and-text-input) · [modifiers & adapters](#low-level-surfaces-and-adapters) · [blur & fallback matrix](#blur-controls-and-fallback-matrix)
 
@@ -19,6 +19,7 @@ Guide: `docs/guide/glass.md` (`top.yukonga.miuix.kmp.glass`, `Backdrop` / `remem
 - **`GlassTopAppBar`** (`docs/components/glass/glasstopappbar.md`):
   - Two overloads: `ScrollBehavior`-driven (`contentOffset` + negative `overscrollOffset`) or explicit `isContentScrolled` (+ negative overscroll). Neither accepts `visualContentOffset`. `expandable = false` for compact fixed title; `centerObstructionStart` avoids centered overlays (`TitleControlSpacing = 12.dp`).
   - `modifier` sizes outer frame/band; `contentModifier` applies foreground safe insets. Progressive band (`BandOverhang = 10.dp`, `ProgressiveBlurRadius = 32.dp`, `curve = 0.6f` starting below `bottomContent`, clipped to visible bounds) requires a non-null supported `backdrop`; `titleBlurRadius` (`8.dp` default; `0.dp` to disable) controls title blur independently.
+  - `bandBrush` defaults to `GlassTopAppBarDefaults.bandBrush(surface)` (stepped fade via internal `TopAppBarBandBrush`); passing any other `Brush` falls back to flat `Modifier.background(bandBrush)` scaled over `bandOverhang`.
 - **`GlassNavigationBar`** (`glassnavigationbar.md`):
   - Takes `items: List<GlassNavigationItem>`, `selectedIndex: Int`, `onSelect: (Int) -> Unit`, `backdrop: Backdrop?` (note `selectedIndex`/`onSelect` rather than ordinary `NavigationBar`'s `RowScope` children; `GlassNavigationItem.icon` expects a cached `ImageVector` such as `MiuixIcons.Symbol.<Name>.toImageVector()`).
   - `backdrop = null` disables background sampling, whereas `material = null` does not. Changing `visible` independently blurs the whole bar group (no separate visibility-blur switch). With `defaultWindowInsetsPadding = true`, owns horizontal cutout/nav insets and bottom nav/caption spacing.
@@ -65,14 +66,101 @@ GlassBottomSheet(
 
 ## BoxScope Glass Popups
 
-`GlassPopup`, `GlassDropdownPopup`, `GlassTransformPopup`, `GlassSecondaryPopup`, and `GlassIconDropdownMenu` are **`BoxScope` components** (NOT `MiuixPopupHost`). Compose them in the same root `BoxScope` as their anchor (outside the recorded layer) and keep composed through exit:
-- Docs: `glasspopup.md`, `glassdropdownpopup.md`, `glasstransformpopup.md`, `glasssecondarypopup.md` (examples in `example/shared/.../MainPage.kt` for `GlassIconDropdownMenu`).
+`GlassIconDropdownMenu`, `GlassPopup`, `GlassDropdownPopup`, `GlassTransformPopup`, and `GlassSecondaryPopup` are **`BoxScope` components** (NOT `MiuixPopupHost`). Compose them in the same root `BoxScope` as their anchor (outside the recorded layer) and keep composed through exit:
+- Docs & sources: `glasspopup.md`, `glassdropdownpopup.md`, `glasstransformpopup.md`, `glasssecondarypopup.md`, `GlassIconDropdownMenu.kt`, `example/shared/.../MainPage.kt`.
+- **High-level first (`GlassIconDropdownMenu` vs `GlassTransformPopup` + `GlassSecondaryPopup`)**:
+  - **Standard action / multi-group / 2-level cascading menus from a `GlassIconButton` -> use `BoxScope.GlassIconDropdownMenu` directly**. Pass `entries: List<DropdownEntry>` (`DropdownEntry`/`DropdownItem` from `.basic`): it encapsulates `GlassTransformPopup` + `GlassSecondaryPopup`, dual-layer `layeredBackdrop` recording, `submenuPresent`/`submenuShown` separation, `CascadingPopupDefaults.arrowRotation`/`arrowSpring` + `secondaryBackProgress`, anchor scaling, and `GlassPopupDefaults.Divider*` dividers (`DividerPaddingHorizontal = 20.dp`, `DividerPaddingVertical = 7.75.dp`, `DividerThickness = 0.5.dp`).
+  - Drop down to `GlassTransformPopup` (+ `GlassSecondaryPopup`), `GlassPopup`, or `GlassDropdownPopup` **only** when placing custom non-menu UI inside the panel or needing bespoke secondary/anchor orchestration.
 - **`horizontalAlignment: Alignment.Horizontal = Alignment.End`** on `GlassPopup`, `GlassTransformPopup`, and `GlassIconDropdownMenu`. Scrollable panels (`GlassPopupSurface`) attach a non-interactive `verticalScrollBar` automatically and clamp `maxHeight`/position against `systemBars + displayCutout + LocalWindowComponentFrame` intersected with host bounds (`GlassPopup`/`GlassDropdownPopup` align reveal pivots to clamped anchors; `GlassTransformPopup` softens predictive-back close-rebound momentum).
-- **Anchors & cascading**: `rememberGlassPopupAnchor()` + `Modifier.glassPopupAnchor(anchor, cornerRadius, floating)` + `glassPopupAnchorContent(anchor)` on copied glyph content (`GlassPopupAnchorValueNode` applies a `4.dp` fade blur + `LayerOutsets` during value alpha transitions). For `GlassSecondaryPopup`, capture resting row `boundsInWindow()` before setting primary `stacked = true`; include primary popup in secondary `backdrop` (or omit to inherit via `materialAnchor`), and use `onDismissFinished` for cleanup.
+- **Anchors**: pair `val anchor = rememberGlassPopupAnchor()` with `Modifier.glassPopupAnchor(anchor, cornerRadius, floating)` on `GlassIconButton` and `Modifier.glassPopupAnchorContent(anchor)` on the icon content (`GlassPopupAnchorValueNode` applies a `4.dp` fade blur + `LayerOutsets` during value alpha transitions).
+
+```kotlin
+// 1) Recommended high-level pattern (anchor GlassIconButton + GlassIconDropdownMenu with cascading DropdownEntry):
+val anchor = rememberGlassPopupAnchor()
+var showMenu by remember { mutableStateOf(false) }
+
+GlassIconButton(
+    onClick = { showMenu = !showMenu },
+    modifier = Modifier.glassPopupAnchor(
+        anchor = anchor,
+        cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
+        floating = true,
+    ),
+    // Pass backdrop = pageBackdrop when standalone outside GlassTopAppBar / GlassBottomSheet
+) {
+    Icon(
+        imageVector = MiuixIcons.Symbol.More.toImageVector(),
+        contentDescription = "More",
+        modifier = Modifier.size(28.dp).glassPopupAnchorContent(anchor),
+    )
+}
+
+// In the root BoxScope (outside the layerBackdrop subtree):
+GlassIconDropdownMenu(
+    show = showMenu,
+    onDismissRequest = { showMenu = false },
+    anchor = anchor,
+    anchorContent = {
+        Icon(MiuixIcons.Symbol.More.toImageVector(), contentDescription = null, modifier = Modifier.size(28.dp))
+    },
+    entries = entries, // List<DropdownEntry> with DropdownItem(children = ...) for submenus
+    backdrop = pageBackdrop,
+    collapseOnSelection = false,
+)
+```
+
+```kotlin
+// 2) Low-level custom cascading only: separate secondaryPresent vs showSecondary, freeze resting bounds, bind arrowRotation:
+var showPrimary by remember { mutableStateOf(false) }
+var showSecondary by remember { mutableStateOf(false) }
+var secondaryPresent by remember { mutableStateOf(false) }
+var rowBounds by remember { mutableStateOf(Rect.Zero) }
+var frozenBounds by remember { mutableStateOf(Rect.Zero) }
+var menuWidth by remember { mutableStateOf(200.dp) }
+
+GlassTransformPopup(
+    show = showPrimary,
+    onDismissRequest = { showSecondary = false; showPrimary = false },
+    anchor = anchor,
+    backdrop = backdrop,
+    stacked = secondaryPresent,
+    onMeasured = { menuWidth = with(density) { it.width.toDp() } },
+    anchorContent = { /* same icon */ },
+) {
+    GlassPopupItem(
+        text = "Sort by",
+        showArrow = true,
+        arrowRotation = { if (secondaryPresent) 90f * (1f - anchor.secondaryBackProgress) else 0f },
+        modifier = Modifier.onGloballyPositioned { if (!secondaryPresent) rowBounds = it.boundsInWindow() },
+        onClick = { frozenBounds = rowBounds; secondaryPresent = true; showSecondary = true },
+    )
+    HorizontalDivider(
+        modifier = Modifier.padding(
+            horizontal = GlassPopupDefaults.DividerPaddingHorizontal,
+            vertical = GlassPopupDefaults.DividerPaddingVertical,
+        ),
+        thickness = GlassPopupDefaults.DividerThickness,
+    )
+}
+GlassSecondaryPopup(
+    show = showSecondary,
+    onDismissRequest = { showSecondary = false },
+    anchorBounds = frozenBounds,
+    backdrop = backdrop, // or combine scene + primary LayerBackdrop; materialAnchor inherits styling
+    materialAnchor = anchor,
+    sizing = GlassPopupSizing(minWidth = menuWidth),
+    onDismissFinished = { secondaryPresent = false },
+) { /* submenu GlassPopupItems */ }
+```
 
 ## Glass Search and Text Input
 
-- **`GlassSearchOverlay`** (`glasssearchoverlay.md`): full-screen in-page search (not a route). Records its own result scene internally (`scrollOffset` + optional `scrollMaterialThreshold`). Uses `SearchClearButton` internally to clear query; `searchIcon` (`MiuixIcons.Symbol.Search.toImageVector(defaultSize = 20.dp)`) and `closeIcon` (`MiuixIcons.Symbol.Close1.toImageVector()`) are the leading & cancel icons. Keep outside recorded scene through collapse; Back/Escape must close active search state.
+- **`GlassSearchOverlay`** (`glasssearchoverlay.md`, `GlassSearchOverlay.kt`): full-screen in-page search (not a route). Records its own result scene internally (`scrollOffset` + optional `scrollMaterialThreshold`). `searchIcon` (`MiuixIcons.Symbol.Search.toImageVector(defaultSize = 20.dp)`) and `closeIcon` (`MiuixIcons.Symbol.Close1.toImageVector()`) are the leading & cancel icons; keep outside recorded scene through collapse (Back/Escape calls `onDismissRequest`).
+  - **Hard constraints (closed internal implementation)**:
+    1. **No external query write-back**: owns an internal `rememberTextFieldState()`, clears text whenever `expanded` changes, and passes only `(String) -> Unit` to `content` — **there is no `state` parameter or setter**, so clicking a suggestion chip cannot populate or modify the search box.
+    2. **No `onSearch` / submit callback**: hardcodes `KeyboardOptions(imeAction = ImeAction.Done)` with `onKeyboardAction = { keyboard?.hide() }`.
+    3. **Opaque `colors.surface` full-screen backdrop**: paints `colors.surface` over the full screen (`drawBehind` + `.background(colors.surface)`), **hiding any page wallpaper or image background underneath**.
+    4. **Alternatives**: Use ordinary `SearchBar` + `InputField(query, onQueryChange, onSearch, color = Color.Transparent, ...)` (supports external query write-back, `ImeAction.Search`, and non-opaque result area) or compose a custom search bar with `GlassTextField` / `BasicTextField` + `glassPanel`.
 - **`GlassTextField`** (`glasstextfield.md`): Glass colors around `TextField`; prefer `GlassTextField(state = TextFieldState(...))` over deprecated `value` overloads. Does not add validation UI or overlay host.
 
 ## Low-Level Surfaces and Adapters
