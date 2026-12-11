@@ -1,6 +1,6 @@
 # Bars, Scroll, Refresh, Pagers, and Navigation Chrome
 
-Inspect pinned `0.9.5-rc05` `.kt` source and `docs/demo/` or `example/` (plus `docs/components/basic/...`) via Raw URL or local checkout for full signatures and implementation details; this reference maps nested-scroll topologies, inset flags, pager edge ownership, and parameter spelling traps.
+Inspect pinned `0.9.5-rc06` `.kt` source and `docs/demo/` or `example/` (plus `docs/components/basic/...`) via Raw URL or local checkout for full signatures and implementation details; this reference maps nested-scroll topologies, inset flags, pager edge ownership, and parameter spelling traps.
 
 Contents: [TopAppBar](#top-app-bar-and-scrollbehavior) · [PullToRefresh & overscroll](#pulltorefresh-and-overscroll) · [ScrollBars](#scrollbars) · [TabRow & Pager](#tabrow-and-pager) · [BreadcrumbBar](#breadcrumbbar) · [Cards & SmallTitle](#cards-and-smalltitle) · [NavigationBar & Floating](#navigationbar-and-floatingnavigationbar)
 
@@ -59,7 +59,7 @@ PullToRefresh(
 - `PullToRefreshState` owns drag, indicator, threshold (`rememberPullToRefreshState(refreshThreshold = 0.25f)` default), and completion motion. `onPullProgress` reports full-range `fullDragProgress` (`0f..1f`), including completion animations. Hoist `isRefreshing` logically; do not derive it from overscroll pixels.
 - **`Modifier.overScrollVertical` & `Modifier.scrollEndHaptic`** (`top.yukonga.miuix.kmp.utils`):
   - `Modifier.overScrollVertical(onOffsetChanged: ((Float) -> Unit)? = null, isEnabled: () -> Boolean = { true })` (plus `overScrollHorizontal`, `overScrollOutOfBound`; param is `onOffsetChanged`, NOT `onOverscroll`). Reports pixel-coalesced damped offset including spring rebound and zero reset.
-  - `Modifier.scrollEndHaptic(hapticFeedbackType: HapticFeedbackType = HapticFeedbackType.TextHandleMove)` triggers haptic feedback when flung to list boundaries. Note theme-provided `LocalOverscrollFactory` (`MiuixOverscrollFactory`) is separate from explicit overscroll modifiers.
+  - `Modifier.scrollEndHaptic(hapticFeedbackType: HapticFeedbackType = HapticFeedbackType.TextHandleMove)` triggers haptic feedback when flung to list boundaries. Note theme-provided `LocalOverscrollFactory` (`MiuixOverscrollFactory`) is separate from explicit overscroll modifiers; pass `overscrollEffect = remember { MiuixOverscrollEffect(clipToBounds = false) }` (e.g. on a `LazyRow`) when cross-axis shadows must extend beyond the container bounds (default `clipToBounds = true`; Compose still clips along the scroll axis).
 
 ## ScrollBars
 
@@ -88,7 +88,7 @@ HorizontalPager(
 ) { page -> /* Content */ }
 ```
 
-- Programmatic spring snap is available via `pagerState.springAnimateToPage(index)`. Do not import internal `pagerNonTouchScroll` or `OverscrollMotionNode`.
+- Programmatic spring snap is available via `pagerState.springAnimateToPage(index)`. `pagerGestureOverride` also preserves `pageLeft`/`pageRight` accessibility semantics when `userScrollEnabled = false`. Do not import internal `pagerNonTouchScroll` or `OverscrollMotionNode`.
 
 ## BreadcrumbBar
 
@@ -104,4 +104,4 @@ Doc: `docs/components/basic/card.md`, `smalltitle.md`:
 
 Doc: `docs/components/basic/navigationbar.md` (`NavigationBar.kt`):
 - Designed for **2–5 items**; `NavigationBarItem` is a `RowScope` extension (`NavigationBar { NavigationBarItem(...) }`), whereas `FloatingNavigationBarItem` is a top-level composable inside `FloatingNavigationBar`. Both take **`icon: ImageVector` and `label: String`** (not `itemIcon`! Cache `MiuixIcons.Symbol.<Name>.toImageVector()` via `remember` when supplying symbols) and place `colors` before optional `badge` (use named `badge = { Badge { ... } }` if omitting `colors`). Note `NavigationRailItem` (`NavigationRail.kt`) also uses `icon: ImageVector, label: String` and has no `colors` parameter.
-- Put `FloatingNavigationBar` in `Scaffold.bottomBar` (not an arbitrary overlay box). Watch parameter spelling **`horizontalOutSidePadding`** (capital `S`, applied for `Alignment.Start` / `Alignment.End`). When `defaultWindowInsetsPadding = true` (default), it handles both horizontal cutout/nav-bar padding and bottom nav/caption spacing.
+- Put `FloatingNavigationBar` in `Scaffold.bottomBar` (not an arbitrary overlay box). Watch parameter spelling **`horizontalOutSidePadding`** (capital `S`, applied for `Alignment.Start` / `Alignment.End`). When `defaultWindowInsetsPadding = true` (default), `NavigationBar`, `FloatingNavigationBar`, and `GlassNavigationBar` share unified bottom inset spacing (minimum `24.dp`, covering `navigationBars`, `displayCutout`, and animated `captionBar`) plus horizontal cutout/nav-bar padding. `NavigationBarDefaults.ItemHeight` is `56.dp`, and `NavigationBarDefaults.BottomPadding` (`8.dp`) is the maximum item-height compaction applied to fixed-height `NavigationBarItem` rows above large bottom insets.

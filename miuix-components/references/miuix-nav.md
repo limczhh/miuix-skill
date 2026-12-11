@@ -1,12 +1,12 @@
 # `miuix-nav` Routing and Transitions
 
-Self-contained Compose Multiplatform routing runtime for `0.9.5-rc05` (`docs/guide/miuix-nav.md`, `miuix-nav/.../`). Do not confuse with AndroidX Navigation3 APIs.
+Self-contained Compose Multiplatform routing runtime for `0.9.5-rc06` (`docs/guide/miuix-nav.md`, `miuix-nav/.../`). Do not confuse with AndroidX Navigation3 APIs.
 
 Contents: [dependency & keys](#dependency-and-route-keys) · [NavDisplay & stack](#navdisplay-and-lifecycle) · [transitions & Expansion](#transitions-expansion-and-back-gestures) · [navigation chrome](#routing-vs-navigation-chrome) · [v1 boundaries](#v1-boundaries)
 
 ## Dependency and Route Keys
 
-Add `top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc05` (`miuix-nav-android` for Android-only). Persistent stack saving (`rememberNavBackStack`) uses `kotlinx.serialization`, so the **consumer module must apply the Kotlin Serialization compiler plugin** matching its Kotlin version (`kotlin("plugin.serialization")` or catalog alias).
+Add `top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc06` (`miuix-nav-android` for Android-only). Persistent stack saving (`rememberNavBackStack`) uses `kotlinx.serialization`, so the **consumer module must apply the Kotlin Serialization compiler plugin** matching its Kotlin version (`kotlin("plugin.serialization")` or catalog alias).
 
 ```kotlin
 @Serializable

@@ -1,6 +1,6 @@
 # Controls, Inputs, Preferences, and Menus
 
-Inspect pinned `0.9.5-rc05` `.kt` source and `docs/demo/` (plus `docs/components/basic/...`, `docs/components/extended/...`) via Raw URL or local checkout for full signatures and implementation details; this reference maps selection boundaries, overload traps, and host contracts.
+Inspect pinned `0.9.5-rc06` `.kt` source and `docs/demo/` (plus `docs/components/basic/...`, `docs/components/extended/...`) via Raw URL or local checkout for full signatures and implementation details; this reference maps selection boundaries, overload traps, and host contracts.
 
 Contents: [buttons & actions](#buttons-and-floating-actions) · [TextField](#textfield) · [progress](#progress-indicators) · [controls & pickers](#selection-controls-and-pickers) · [search](#searchbar-inputfield-and-searchclearbutton) · [preference vs menu](#choose-a-preference-or-menu-family) · [preference & menu contracts](#preference-and-menu-contracts)
 

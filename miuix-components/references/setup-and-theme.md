@@ -1,12 +1,12 @@
 # Setup, Theme, Host, and Color Lookup
 
-Use for dependencies, platform/SDK constraints, `MiuixTheme` / `ThemeController`, `Scaffold`, `@Preview`, and visual-to-token color resolution at pinned `0.9.5-rc05`.
+Use for dependencies, platform/SDK constraints, `MiuixTheme` / `ThemeController`, `Scaffold`, `@Preview`, and visual-to-token color resolution at pinned `0.9.5-rc06`.
 
 Contents: [dependencies & SDK](#dependencies-and-platform-constraints) · [theme & indication](#theme-controller-and-indication) · [typography](#typography-miuixthemetextstyles) · [Scaffold host](#scaffold-host) · [Preview](#android-studio-preview) · [color rules](#color-semantics-and-visual-lookup) · [visual lookup](#visual-to-semantic-lookup) · [component defaults](#component-color-defaults) · [core roles](#core-color-roles)
 
 ## Dependencies and Platform Constraints
 
-Upstream `0.9.5-rc05` build versions: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.3`, JDK 21 (Example additionally uses `androidx.metrics:metrics-performance:1.0.0` for Android `JankStats`, only add if needed).
+Upstream `0.9.5-rc06` build versions: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.3`, JDK 21 (Example additionally uses `androidx.metrics:metrics-performance:1.0.0` for Android `JankStats`, only add if needed).
 
 **Compose Multiplatform (`commonMain` / `desktopMain`):**
 
@@ -14,17 +14,17 @@ Upstream `0.9.5-rc05` build versions: Kotlin `2.5.0`, Compose Multiplatform `1.1
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc05")
-            implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.5-rc05") // optional
-            implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:0.9.5-rc05") // optional variable Symbols
-            implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc05") // optional direct material types
-            implementation("top.yukonga.miuix.kmp:miuix-blur:0.9.5-rc05") // optional; Android requires API 33
-            implementation("top.yukonga.miuix.kmp:miuix-squircle:0.9.5-rc05") // optional standalone use
-            implementation("top.yukonga.miuix.kmp:miuix-glass:0.9.5-rc05") // optional Glass family
-            implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc05") // optional
+            implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc06")
+            implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.5-rc06") // optional
+            implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:0.9.5-rc06") // optional variable Symbols
+            implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc06") // optional direct material types
+            implementation("top.yukonga.miuix.kmp:miuix-blur:0.9.5-rc06") // optional; Android requires API 33
+            implementation("top.yukonga.miuix.kmp:miuix-squircle:0.9.5-rc06") // optional standalone use
+            implementation("top.yukonga.miuix.kmp:miuix-glass:0.9.5-rc06") // optional Glass family
+            implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc06") // optional
         }
         desktopMain.dependencies {
-            implementation("top.yukonga.miuix.kmp:miuix-window:0.9.5-rc05") // optional; Desktop JVM only
+            implementation("top.yukonga.miuix.kmp:miuix-window:0.9.5-rc06") // optional; Desktop JVM only
         }
     }
 }
@@ -43,17 +43,17 @@ android {
 }
 
 dependencies {
-    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc05")
-    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc05") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc05") // optional variable Symbols
-    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc05") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc05") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc05") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc06") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06") // optional variable Symbols
+    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc06") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc06") // optional
     // miuix-blur-android declares minSdk 33 (also transitive in miuix-glass-android).
 }
 ```
 
-- **Kotlin Archive (`.kar.xz`) & standalone Desktop**: KMP modules bundle iOS, macOS Native, JS, and WasmJs targets in Kotlin Archive format — always use unsuffixed coordinates (`top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc05`) in KMP projects (do **not** use `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, or `-wasm-js` suffixes). Standalone Kotlin/JVM desktop projects use `-desktop` artifacts (`miuix-ui-desktop`, `miuix-window-desktop`, etc.).
+- **Kotlin Archive (`.kar.xz`) & standalone Desktop**: KMP modules bundle iOS, macOS Native, JS, and WasmJs targets in Kotlin Archive format — always use unsuffixed coordinates (`top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc06`) in KMP projects (do **not** use `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, or `-wasm-js` suffixes). Standalone Kotlin/JVM desktop projects use `-desktop` artifacts (`miuix-ui-desktop`, `miuix-window-desktop`, etc.).
 
 - **AAR `compileSdk` boundary**: Checked Android AAR metadata (`miuix-ui-android`, `miuix-blur-android`, `miuix-glass-android`) declares `minCompileSdk=37` and `minCompileMinorSdk=2` (not decimal `37.2`, nor an invented `compileSdkMinor`).
 - **Android API 24 vs 33 (`miuix-blur` / `miuix-glass`)**: Core modules target `minSdk = 24`; `miuix-blur-android` declares `minSdk = 33`. Apps with `minSdk < 33` using `miuix-glass` must explicitly add `<uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />` in `AndroidManifest.xml` (on `<uses-sdk>`, not composables) and preserve [component fallbacks](glass-and-blur.md#blur-controls-and-fallback-matrix).

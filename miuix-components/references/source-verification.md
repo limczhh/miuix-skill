@@ -1,20 +1,20 @@
 # Source Verification and Example Map
 
-Use to verify Miuix declarations, closed internal constraints, runtime behavior, and standard `Demo`/`example/` patterns against pinned `0.9.5-rc05` source (`a5e9370f2d553ff5c5c2c559df088a4312b0eced`).
+Use to verify Miuix declarations, closed internal constraints, runtime behavior, and standard `Demo`/`example/` patterns against pinned `0.9.5-rc06` source (`5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e`).
 
 Contents: [verification gate](#api-verification-gate) · [evidence labels](#verification-labels) · [supporting source](#supporting-source-index) · [Example app](#example-app-map)
 
 ## API Verification Gate
 
 1. **Route with local refs & Catalog**: Check `references/` and [Catalog](catalog.md) first to select high-level packaged wrappers, spot documented hard limits (e.g., `GlassSearchOverlay`), and look up exact `.kt`, `docs/demo/...`, and `example/...` paths.
-2. **Read `.kt` source & demos**: Inspect the component's `.kt` declaration/implementation and `docs/demo/...` or `example/...` directly via **pinned GitHub Raw URL** or **local Miuix checkout (`git show v0.9.5-rc05:<path>`)** before writing unfamiliar components, `miuix-glass`/`miuix-nav`/`Overlay*` choreography, or custom adapters. Do not switch to unpinned `main`.
+2. **Read `.kt` source & demos**: Inspect the component's `.kt` declaration/implementation and `docs/demo/...` or `example/...` directly via **pinned GitHub Raw URL** or **local Miuix checkout (`git show v0.9.5-rc06:<path>`)** before writing unfamiliar components, `miuix-glass`/`miuix-nav`/`Overlay*` choreography, or custom adapters. Do not switch to unpinned `main`.
 3. **Check 4 invariants**: Public module/package & source set -> exact overload parameters/defaults & closed internal state -> host/insets/lifecycle/back behavior -> compile affected target when available. If neither Raw URL nor a local checkout is reachable, report `API verification blocked` instead of guessing.
 
 ## Verification Labels
 
 | Label | Meaning | Does NOT prove |
 |---|---|---|
-| `catalog-verified` | Maintained fact checked against pinned `rc05` doc/source | Unlisted params, custom target overrides, compilation, runtime |
+| `catalog-verified` | Maintained fact checked against pinned `rc06` doc/source | Unlisted params, custom target overrides, compilation, runtime |
 | `target-source-verified` | Inspected in pinned `.kt` source / local checkout (or target local override) | Compilation or device behavior |
 | `compile-verified` | Affected target compiled with the exact call | Visual/gesture/platform rendering |
 | `runtime-verified` | Exercised on the target platform/runtime | Unexercised themes/screen sizes/platforms |

@@ -1,6 +1,6 @@
 # Miuix Library Catalog
 
-Use when selecting a module or component, mapping a visual need to a public family, or locating the pinned official doc (`docs/...`) and Kotlin source path. See [SKILL.md](../SKILL.md#source-first-resolution) for resolving paths at commit `a5e9370f2d553ff5c5c2c559df088a4312b0eced`.
+Use when selecting a module or component, mapping a visual need to a public family, or locating the pinned official doc (`docs/...`) and Kotlin source path. See [SKILL.md](../SKILL.md#source-first-resolution) for resolving paths at commit `5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e`.
 
 Contents: [modules](#modules) · [semantic cues](#semantic-cues-for-vague-requests) · [package imports](#package-import-map-topyukongamiuixkmp) · [component index](#component-reference-table) · [API boundaries](#public-api-boundaries-and-low-level-exports)
 
