@@ -1,0 +1,123 @@
+name: Check Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Verify links, anchors, frontmatter, and pinned version
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(".").resolve()
+          errors: list[str] = []
+
+          def slugify(heading: str) -> str:
+              s = heading.strip().lower().replace("`", "")
+              s = re.sub(r"[^a-z0-9\s-]", "", s)
+              s = re.sub(r"\s+", "-", s)
+              s = re.sub(r"-+", "-", s)
+              return s.strip("-")
+
+          md_files = sorted(
+              p for p in root.rglob("*.md")
+              if ".git" not in p.parts
+          )
+
+          anchors_by_file: dict[pathlib.Path, set[str]] = {}
+          for p in md_files:
+              text = p.read_text(encoding="utf-8")
+              slugs: set[str] = set()
+              in_fence = False
+              for line in text.splitlines():
+                  if line.strip().startswith("```"):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  m = re.match(r"^#{1,6}\s+(.+)$", line)
+                  if m:
+                      slugs.add(slugify(m.group(1)))
+              anchors_by_file[p.resolve()] = slugs
+
+          link_re = re.compile(r"\[[^\]]+\]\(([^)#]*)(#[^)]+)?\)")
+          for p in md_files:
+              text = p.read_text(encoding="utf-8")
+              in_fence = False
+              for lineno, line in enumerate(text.splitlines(), start=1):
+                  if line.strip().startswith("```"):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  for m in link_re.finditer(line):
+                      target, anchor = m.group(1), m.group(2)
+                      if target.startswith(("http://", "https://", "mailto:")):
+                          continue
+                      if target:
+                          resolved = (p.parent / target).resolve()
+                          if not resolved.exists():
+                              errors.append(f"Broken link: {p.relative_to(root)}:{lineno} -> {target}{anchor or ''}")
+                              continue
+                      else:
+                          resolved = p.resolve()
+                      if anchor and resolved.suffix == ".md":
+                          slug = anchor[1:]
+                          if slug not in anchors_by_file.get(resolved, set()):
+                              errors.append(f"Broken anchor: {p.relative_to(root)}:{lineno} -> {target}{anchor}")
+
+          for skill_name in ("miuix-components", "miuix-guidelines"):
+              skill_md = root / skill_name / "SKILL.md"
+              content = skill_md.read_text(encoding="utf-8")
+              fm_match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", content, flags=re.DOTALL)
+              if not fm_match:
+                  errors.append(f"Missing YAML frontmatter: {skill_md.relative_to(root)}")
+                  continue
+              fm = fm_match.group(1)
+              for key in ("name", "description"):
+                  km = re.search(rf"^{key}:\s*(.+)$", fm, flags=re.MULTILINE)
+                  if not km or not km.group(1).strip().strip('"').strip("'"):
+                      errors.append(f"Missing/empty frontmatter key '{key}': {skill_md.relative_to(root)}")
+
+          plugin = json.loads((root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+          version = plugin["version"]
+          if version not in plugin.get("description", ""):
+              errors.append(f"plugin.json description does not mention version {version}")
+
+          version_files = [
+              root / "README.md",
+              root / "miuix-components" / "SKILL.md",
+              root / "miuix-components" / "references" / "setup-and-theme.md",
+              root / "miuix-components" / "references" / "source-verification.md",
+          ]
+          for vf in version_files:
+              if version not in vf.read_text(encoding="utf-8"):
+                  errors.append(f"Version {version} missing in {vf.relative_to(root)}")
+
+          sha_re = re.compile(r"\b([0-9a-f]{40})\b")
+          readme_shas = set(sha_re.findall((root / "README.md").read_text(encoding="utf-8")))
+          skill_shas = set(sha_re.findall((root / "miuix-components" / "SKILL.md").read_text(encoding="utf-8")))
+          if not readme_shas or readme_shas != skill_shas:
+              errors.append(f"Pinned commit SHA mismatch: README={sorted(readme_shas)} SKILL={sorted(skill_shas)}")
+
+          print(f"Checked {len(md_files)} markdown files, pinned version={version}, sha={sorted(readme_shas)}")
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          print("OK: all checks passed.")
+          PY
