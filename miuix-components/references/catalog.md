@@ -1,6 +1,7 @@
 # Miuix Library Catalog
 
-Use when selecting a module or component, mapping a visual need to a public family, or locating the pinned official doc (`docs/...`) and Kotlin source path. See [SKILL.md](../SKILL.md#source-first-resolution) for resolving paths at commit `5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e`.
+Guidebook index for modules, package imports, docs, demos, and `.kt` source at `0.9.5-rc06` (`5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e`).
+See [SKILL.md](../SKILL.md#source-verification-channels) for fetch channels.
 
 Contents: [modules](#modules) · [semantic cues](#semantic-cues-for-vague-requests) · [package imports](#package-import-map-topyukongamiuixkmp) · [component index](#component-reference-table) · [API boundaries](#public-api-boundaries-and-low-level-exports)
 
@@ -15,7 +16,7 @@ Contents: [modules](#modules) · [semantic cues](#semantic-cues-for-vague-reques
 | `miuix-material` | `RuntimeShader`, `GlassMaterial`, `GlassStyle`, `GlassShape`, `GlassShadow`, `EdgeStroke`, `rememberTiltLightState`, `ShaderBrushCache` | Render/shader definitions layer (exports `lifecycle-runtime`), not page components |
 | `miuix-squircle` | Continuous-corner `squircleBackground`/`Surface`/`Clip`/`Border`, `absoluteSquircle*`, `Path.addSquircleRect` | Already brought in by `miuix-ui`; falls back to rounded corners below Android API 33 |
 | `miuix-nav` | `NavKey`, serializable `NavBackStack`, `NavController`, `NavDisplay`, transitions (`Expansion`), swipe-dismiss | Single flat route stack; requires Kotlin Serialization compiler plugin for `rememberNavBackStack` |
-| `miuix-window` | Desktop JVM native-styled `MiuixWindow`, `MiuixDialogWindow`, `MiuixCaptionBar`, `WindowDraggableArea` | `desktopMain` only (Windows/macOS/Linux JNA); separate from common `miuix-ui` `Window*` popups |
+| `miuix-window` | Desktop JVM window frame (`MiuixWindow`, etc.) | **Out of scope** (Desktop only, not Android); distinct from Android-usable `miuix-ui` `Window*` popups |
 | `miuix-icons-symbol` | Built-in continuously variable symbol icons (`MiuixIcons.Symbol.*`, `Symbol`, `rememberSymbolPainter`, `SymbolWeights`, `toImageVector`) | Optional; depends on `miuix-core`, independent of `miuix-ui` (add explicitly when app code imports `MiuixIcons.Symbol.*`) |
 | `miuix-core` | Shared `MiuixIcons` namespace & utility base (`internal`/support layer for other modules) | Not normally imported directly by applications |
 
@@ -31,7 +32,7 @@ Contents: [modules](#modules) · [semantic cues](#semantic-cues-for-vague-reques
 | Setting row vs selection selector vs popup menu | `SwitchPreference` / `ArrowPreference` / `*DropdownPreference` / `*SpinnerPreference` / `*DropdownMenu` / `GlassIconDropdownMenu` | Plain strings -> `*DropdownPreference` / `GlassDropdownPreference`; rich `DropdownItem` -> `*SpinnerPreference`; anchored triggers -> `*DropdownMenu` (or `BoxScope.GlassIconDropdownMenu` for Glass icon/cascading menus) |
 | Popup, dialog, or bottom sheet | `Overlay*` vs `Window*` | Page-scoped under `Scaffold` -> `Overlay*`; cross-page/standalone -> `Window*` |
 | Collapsing large title | `TopAppBar` + `MiuixScrollBehavior` | Scroll owner must attach `scrollBehavior.nestedScrollConnection` (or coordinate via `PullToRefresh`) |
-| Continuous rounded corners / desktop chrome | `miuix-squircle` / `miuix-window` | `miuix-window` is `desktopMain` only; `squircle*` has no `SquircleShape` class |
+| Continuous rounded corners | `miuix-squircle` | Included transitively by `miuix-ui`; `squircle*` has no `SquircleShape` class |
 
 ## Package Import Map (`top.yukonga.miuix.kmp.*`)
 
@@ -43,17 +44,38 @@ Verify exact subpackages before guessing imports (e.g., `OverlayDialog` is in `.
 | `.basic` | `Scaffold`, `Surface`, `TopAppBar`, `SmallTopAppBar`, `MiuixScrollBehavior`, `NavigationBar`, `NavigationBarItem`, `FloatingNavigationBar`, `FloatingNavigationBarItem`, `NavigationItem`, `NavigationBarDisplayMode`, `NavigationRail`, `Card`, `CardDefaults`, `BasicComponent`, `Button`, `TextButton`, `ButtonDefaults`, `IconButton`, `FloatingActionButton`, `FloatingToolbar`, `FabPosition`, `ToolbarPosition`, `Text`, `TextField`, `TextFieldDefaults`, `Switch`, `Checkbox`, `RadioButton`, `Slider`, `VerticalSlider`, `RangeSlider`, `NumberPicker`, `TabRow`, `TabRowWithContour`, `SearchBar`, `InputField`, `SearchClearButton`, `PullToRefresh`, `Snackbar`, `SnackbarHost`, `SnackbarHostState`, `DropdownEntry`, `DropdownItem`, `DropdownDefaults`, `DropdownImpl`, `ListPopupColumn`, `ListPopupDefaults`, `PopupPositionProvider`, `SmallTitle`, `HorizontalDivider`, `VerticalDivider`, `DividerDefaults`, `VerticalScrollBar`, `HorizontalScrollBar`, `rememberScrollBarAdapter`, `ScrollBarDefaults` |
 | `.overlay` | `OverlayDialog`, `OverlayBottomSheet`, `OverlayListPopup`, `OverlayCascadingListPopup` |
 | `.window` (`miuix-ui` commonMain) | `WindowDialog`, `WindowBottomSheet`, `WindowListPopup`, `WindowCascadingListPopup`, `WindowComponentFrame`, `LocalWindowComponentFrame` |
-| `.window` (`miuix-window` desktopMain) | `MiuixWindow`, `MiuixDialogWindow`, `MiuixCaptionBar`, `WindowDraggableArea`, `MiuixWindowProperties`, `MiuixWindowBackgroundType`, `LocalMiuixWindowInfo` (button components in `.window.basic`) |
-| `.layout` / `.utils` / `.interfaces` | `.layout`: `DialogDefaults`, `DialogMotion`, `BottomSheetDefaults`, `SheetMotion`, `BottomSheetOverlayLayout`; `.utils`: `MiuixPopupHost`, `PagerInterceptionMode`, `pagerGestureOverride`, `PagerNavigationSpringSpec`, `PagerGestureNestedScrollConnection`, `overScrollVertical`, `scrollEndHaptic`, `PressFeedbackType`, `WindowNavigationEventScope`; `.interfaces`: `ExperimentalScrollBarApi` |
+| `.utils` (`miuix-core` transitive) | `platform`, `Platform`, `getRoundedCorner` |
+| `.layout` / `.utils` / `.interfaces` | `.layout`: `DialogDefaults`, `DialogMotion`, `BottomSheetDefaults`, `SheetMotion`, `BottomSheetOverlayLayout`; `.utils`: `MiuixPopupHost`, `PagerInterceptionMode`, `pagerGestureOverride`, `PagerNavigationSpringSpec`, `PagerGestureNestedScrollConnection`, `springAnimateToPage`, `overScrollVertical`, `scrollEndHaptic`, `PressFeedbackType`, `WindowNavigationEventScope`; `.interfaces`: `ExperimentalScrollBarApi` |
 | `.preference` / `.menu` (`miuix-preference`) | `.preference`: `*Preference`, `RadioButtonLocation`, `CheckboxLocation`, `RadioButtonPreferenceDefaults`; `.menu`: `OverlayDropdownMenu`, `WindowDropdownMenu`, `OverlayIconDropdownMenu`, `WindowIconDropdownMenu`, `OverlayIconCascadingDropdownMenu`, `WindowIconCascadingDropdownMenu` |
 | `.blur` / `.material` / `.squircle` | `.blur`: `Backdrop`, `BackdropPipeline`, `rememberLayerBackdrop`, `Modifier.layerBackdrop`, `Modifier.drawBackdrop`, `Modifier.textureBlur`, `Modifier.progressiveTextureBlur`, `ProgressiveBlur`; `.material`: `GlassMaterial`, `GlassMaterials`, `EdgeStroke`, `EdgeStrokes`, `GlassEdgeStrokes`, `rememberTiltLightState`, `ShaderBrushCache`, `createGlassShadowShader`, `drawGlassShadowForSize`, `isRuntimeShaderSupported`, `isRenderEffectSupported` (`rememberDeviceTilt` in `.material.sensor`); `.squircle`: `squircleBackground`, `squircleSurface`, `squircleClip`, `squircleBorder`, `absoluteSquircle*`, `addSquircleRect`, `isSquircleEnabled` |
 | `.glass` (`miuix-glass`) | `GlassTopAppBar`, `GlassNavigationBar`, `GlassNavigationItem`, `GlassNavigationRail`, `GlassTabRow`, `GlassScrollableTabRow`, `GlassSegmentedTabRow`, `GlassTabRowDefaults`, `GlassIconButton`, `GlassFloatingActionButton`, `GlassFloatingToolbar`, `GlassIconDropdownMenu`, `GlassPopup`, `GlassPopupItem`, `GlassPopupDefaults`, `GlassPopupSizing`, `GlassPopupVisuals`, `GlassDropdownPopup`, `GlassTransformPopup`, `GlassSecondaryPopup`, `GlassPopupAnchor`, `rememberGlassPopupAnchor`, `glassPopupAnchor`, `glassPopupAnchorContent`, `GlassSearchOverlay`, `GlassTextField`, `GlassDialog`, `GlassDialogButton`, `GlassDialogButtonRole`, `GlassBottomSheet`, `GlassCard`, `GlassCardDefaults`, `GlassDropdownPreference`, `glassDialogSurface`, `glassBottomSheetSurface`, `glassSurface`, `Modifier.glassPanel`, `Modifier.glass`, `GlassMotion` |
 | `.nav.*` (`miuix-nav`) | `.nav.core`: `NavKey`, `NavBackStack`, `rememberNavBackStack`, `navBackStackOf`, `NavController`, `rememberNavController`, `NavDisplay`, `NavDisplayEffects`, `LocalNavTransitionScope`, `rememberNavSystemCornerRadius`; `.nav.transition`: `NavTransitions`, `NavMotion`, `NavSwipeDirection`, `Modifier.navTransitionSource`, `navDirectionalTransition`, `navGraphicsTransition`; `.nav.gesture`: `Modifier.navSwipeDismiss` |
 | `.icon.*` / `.symbol` (`miuix-icons-symbol`) | `top.yukonga.miuix.kmp.icon.MiuixIcons` (`MiuixIcons.Symbol` in `miuix-core`); symbols in `.icon.symbol.*`; `.symbol`: `Symbol`, `VariableSymbol`, `SymbolWeights`, `SymbolCategory`, `VariableSymbolPainter`, `rememberSymbolPainter`, `toImageVector` |
 
+### Frequent External / Cross-Package Exact Imports (`v0.9.5-rc06`)
+
+Verified against pinned `docs/demo/` and `example/shared/`:
+
+| Symbol | Exact `import` line |
+|---|---|
+| `rememberTextFieldState` | `import androidx.compose.foundation.text.input.rememberTextFieldState` |
+| `TextFieldLineLimits` | `import androidx.compose.foundation.text.input.TextFieldLineLimits` |
+| `ToggleableState` | `import androidx.compose.ui.state.ToggleableState` |
+| `Modifier.nestedScroll` | `import androidx.compose.ui.input.nestedscroll.nestedScroll` |
+| `PaddingValues` | `import androidx.compose.foundation.layout.PaddingValues` |
+| `consumeWindowInsets` | `import androidx.compose.foundation.layout.consumeWindowInsets` |
+| `HorizontalPager` / `PagerDefaults` / `PagerState` / `rememberPagerState` | `import androidx.compose.foundation.pager.HorizontalPager` (same package `.pager.*`) |
+| `LazyColumn` / `rememberLazyListState` | `import androidx.compose.foundation.lazy.LazyColumn` (same package `.lazy.*`) |
+| `LazyVerticalGrid` / `GridCells` | `import androidx.compose.foundation.lazy.grid.LazyVerticalGrid` / `.GridCells` |
+| `@Serializable` | `import kotlinx.serialization.Serializable` |
+| `MiuixScrollBehavior` | `import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior` |
+| `NavDisplay` / `NavKey` / `rememberNavBackStack` | `import top.yukonga.miuix.kmp.nav.core.NavDisplay` (same package `.nav.core.*`) |
+| `springAnimateToPage` | `import top.yukonga.miuix.kmp.utils.springAnimateToPage` |
+| `getRoundedCorner` / `platform` | `import top.yukonga.miuix.kmp.utils.getRoundedCorner` / `.platform` |
+
 ## Component Reference Table
 
-Path abbreviations: `<module>/.../` -> `<module>/src/commonMain/kotlin/top/yukonga/miuix/kmp/` (`miuix-window` uses `src/desktopMain/...`); `docs/demo/<File>.kt` -> `docs/demo/src/commonMain/kotlin/<File>.kt`; `example/shared/.../` -> `example/shared/src/commonMain/kotlin/` (no `top/yukonga/...` package prefix).
+See [Shorthand Path Expansion](source-verification.md#shorthand-path-expansion) to expand `<module>/.../`, `docs/demo/`, and `example/shared/.../` paths.
 
 ### `miuix-ui` Core & Host
 
@@ -133,7 +155,7 @@ Path abbreviations: `<module>/.../` -> `<module>/src/commonMain/kotlin/top/yukon
 | GlassDropdownPreference | `docs/components/glass/glassdropdownpreference.md` | `docs/demo/GlassDropdownPreferenceDemo.kt` | `miuix-glass/.../glass/GlassDropdownPreference.kt` | [Glass & blur](glass-and-blur.md#glass-overlays-and-glasscard) |
 | `Modifier.glassPanel`, `glass`, `glassShadow`, `glassPress`, `glassSurface`, `glassDialogSurface`, `glassBottomSheetSurface` | `docs/guide/glass.md` | — | `miuix-glass/.../glass/` | [Glass & blur](glass-and-blur.md#low-level-surfaces-and-adapters) |
 
-### Guides, Navigation, Desktop Window & Utilities
+### Guides, Navigation & Utilities
 
 | Area / Topic | Upstream Guide | Demo | Source / Reference |
 |---|---|---|---|
@@ -146,13 +168,14 @@ Path abbreviations: `<module>/.../` -> `<module>/src/commonMain/kotlin/top/yukon
 | Squircle | `docs/guide/squircle.md` | — | [Effects & icons](effects-and-icons.md#squircle) |
 | Pager gesture & overscroll utilities | `docs/guide/utils.md` | — | [Bars & scroll](bars-scroll-and-navigation.md) |
 | `miuix-nav` routing & `Expansion` | `docs/guide/miuix-nav.md` | `docs/demo/NavExpandDemo.kt` | [miuix-nav](miuix-nav.md) |
-| `miuix-window` Desktop JVM frame | `docs/guide/miuix-window.md` | — | [Overlays & windows](overlays-and-windows.md#desktop-window-frames-miuix-window) |
-| Multiplatform behavior | `docs/guide/multiplatform.md` | — | Verify platform source set directly |
+| Platform helpers (`platform()`, `getRoundedCorner()`) | `docs/guide/multiplatform.md` | — | Android only in this skill (`miuix-core/.../utils/Utils.android.kt`); Desktop/iOS/JS/Wasm out of scope |
 
 ## Public API Boundaries and Low-Level Exports
 
 - **Compose primitives stay Compose**: `LazyColumn`, `LazyRow`, `Row`, `Column`, `Box`, and `AnimatedVisibility` are standard Compose APIs (`MiuixTheme` installs `MiuixOverscrollFactory` onto standard scrollables automatically).
 - **`SmallTitle`, not `SectionHeader`**: Miuix exports no `SectionHeader`; use `SmallTitle`.
 - **`TextButton` & `InputField`**: `TextButton` shares `docs/components/basic/button.md`; `InputField` lives in `docs/components/basic/searchbar.md` and exposes `color`, which `SearchBar` does not forward.
-- **`ProgressiveBlur` & lowercase Glass helpers**: `ProgressiveBlur` is a `miuix-blur` descriptor, not a `miuix-ui` component. `GlassPanel` / `GlassSurface` are lowercase modifiers/factories (`Modifier.glassPanel`, `glassSurface(...)`), not uppercase composables.
-- **Public `*Impl` & low-level helpers**: `DropdownImpl`, `SpinnerItemImpl`, `ListPopupColumn`, `ListPopupContent`, `TopAppBarLayout`, `BottomSheetOverlayLayout`, `SearchClearButton`, `DialogMotion`, `SheetMotion`, and `WindowComponentFrame`/`LocalWindowComponentFrame` are public APIs (whereas `rememberListPopupLayoutInfo` is `internal`). Still prefer high-level wrappers when their host/lifecycle is needed.
+- **`ProgressiveBlur` & lowercase Glass helpers**: `ProgressiveBlur` is a `miuix-blur` descriptor.
+  `GlassPanel` / `GlassSurface` are lowercase modifiers/factories (`Modifier.glassPanel`, `glassSurface(...)`), not uppercase composables.
+- **Public `*Impl` & low-level helpers**: `DropdownImpl`, `SpinnerItemImpl`, `ListPopupColumn`, `ListPopupContent`, `TopAppBarLayout`, `BottomSheetOverlayLayout`, `SearchClearButton`, `DialogMotion`, `SheetMotion`, and `WindowComponentFrame` are public.
+  `rememberListPopupLayoutInfo` is `internal`. Still prefer high-level wrappers when their host/lifecycle is needed.

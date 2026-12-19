@@ -1,42 +1,50 @@
 ---
 name: miuix-guidelines
-description: "Use when designing, composing, reviewing, refactoring, or auditing Miuix pages and Compose Multiplatform app shells: screen ownership, visual hierarchy, `SmallTitle` + `Card` (`12.dp`/`16.dp`) spacing, status-bar/insets handling, compact/wide adaptive navigation, `HorizontalPager` + `SelectionCoordinator`, `NavDisplay` route boundaries, settings/dependent controls/drafts/overlays, UI state/error/Snackbar, and scroll/refresh/overscroll coordination (including '普通页面', '设置页', '页面太乱', '状态栏延伸', '加底部悬浮导航', '代码规范检查'). Leave exact symbol/import/API lookups and `0.9.5-rc06` contracts to `miuix-components`."
+description: "Use when designing, composing, reviewing, refactoring, or auditing Miuix Android pages and app shells (including tablets/foldables): screen ownership, visual hierarchy, `SmallTitle` + `Card` (`12.dp`/`16.dp`) spacing, status-bar/insets handling, compact/wide adaptive navigation, `HorizontalPager` + `SelectionCoordinator`, `NavDisplay` route boundaries, settings/dependent controls/drafts/overlays, UI state/error/Snackbar, and scroll/refresh/overscroll coordination (including '普通页面', '设置页', '页面太乱', '状态栏延伸', '加底部悬浮导航', '代码规范检查'). Leave exact symbol/import/API lookups and `0.9.5-rc06` contracts to `miuix-components`."
 ---
 
 # Miuix UI Guidelines
 
-## Purpose and Scope
+Android only (phones, tablets, foldables). `user requirements` always outrank this profile.
+Design spec aimed at Xiaomi native-app feel: most rules derive from upstream `example`/`docs`; items marked `(Skill 选择)` are this Skill's own choices, not Miuix library mandates.
 
-This skill captures the chosen **Miuix page-architecture conventions, ownership boundaries, spacing metrics, and mandatory UI rules**.
-- Exact Miuix APIs, module/package boundaries, parameter Defaults, and release details (`0.9.5-rc06`) belong exclusively to `miuix-components`; do not duplicate or maintain an API manual here.
-- Keep **`references/rules/`** distinct from workflow/pattern guides: `rules/` contains mandatory requirements (`MUST` / `DO NOT` / normative metrics); guides explain workflows and adaptable placement examples (`user requirements` always outrank this profile).
+## Read 1 Skill or Both?
 
-## Work at the Affected Boundary
+- **Compile error / single API** → **stop here**, use `miuix-components` only.
+- **Audit / review existing UI** → **stop in this skill** (`workflows.md` + matching `rules/`); do not open `miuix-components`.
+- **New / refactored page or shell** → read this skill for structure, then `miuix-components` for APIs & demos.
 
-Inspect existing code before classifying:
-- **Greenfield**: No reusable host/shell contract (or shell replacement requested) -> apply all applicable rules to the new boundary.
-- **Brownfield**: Existing helper/host is the contract -> preserve unrelated code, mark touched boundaries `preserve / replace / add`, change only the requested scope.
-- **Mixed**: New feature inside an existing shell -> keep the shell Brownfield and apply rules inside the new boundary.
+## Start Here
 
-Resolve semantic content after ownership: a screen named "Settings" does not automatically force cards, preferences, or chrome without real justification.
+1. **Classify**: **Greenfield** (all rules), **Brownfield** (preserve host; mark `preserve / replace / add`), or **Mixed**.
+2. **Open 1 row** below and **stop** — do not scan unrelated `references/` unless the demo falls short or fails to compile.
+3. **Copy demo/example structure** and verify concrete symbols via `miuix-components`.
+
+## Top 5 Layout Invariants
+
+- **1 scroll owner + 1 `MiuixScrollBehavior`** per page; never attach `nestedScrollConnection` on both `PullToRefresh` and its list.
+- **`SmallTitle` sits outside and before `Card`**; grouped `Card` external gutter is `12.dp` horizontal / `12.dp` bottom, set once.
+- **Top bar background covers the status bar**; combine/consume safe `PaddingValues` once at the primary scroll boundary.
+- **Bottom / floating nav switches peer pager pages** (`HorizontalPager`), never pushes to `NavDisplay`.
+- **Keep popups composed with `show: Boolean`** — never wrap `Overlay*`/`Window*`/`Glass*` popups in `if (show)`.
 
 ## Direct Routes
 
-Read [scope, exceptions & topic routing](references/rules/design-system.md#required-topic-rules) plus the relevant guide or rule file:
+| Task / Need | Open 1 file | Upstream demo / example (`v0.9.5-rc06`) |
+|---|---|---|
+| Standalone page, top bar status-bar extension, scroll/refresh conflict, grouped cards | [Layout patterns](references/layout-patterns.md) | `example/shared/.../SettingsPage.kt`, `docs/demo/.../TopAppBarDemo.kt` |
+| Multi-tab app shell (`NavDisplay` + `HorizontalPager` + floating/bottom bar) | [App shell & navigation](references/app-shell-and-navigation.md) | `example/shared/.../AppContent.kt`, `docs/demo/.../NavigationBarDemo.kt` |
+| Optional Glass adoption, backdrop recording, ordinary ↔ Glass coexistence | [Glass adoption](references/glass-adoption.md) | `example/shared/.../GlassPage.kt`, `docs/demo/.../GlassTopAppBarDemo.kt` |
+| Decision order, ownership worksheet, Brownfield evolution, UI audit (`页面太乱`) | [Workflows](references/workflows.md) | — |
+| Rules: scope/exceptions, theme, colors, typography, shapes, card metrics, i18n/a11y | [Design system rules](references/rules/design-system.md) | — |
+| Rules: hosts, greenfield shell, top bars, routes/back, adaptive, tabs/pagers, insets, blur | [Page shell rules](references/rules/page-shell.md) | — |
+| Rules: preference hierarchy, validation, search, popup lifetime, dialogs, sheets | [Settings & overlay rules](references/rules/settings-and-overlays.md) | — |
+| Rules: state ownership, persistence, async, lazy lists/icons, Snackbar, motion, a11y | [State & performance rules](references/rules/state-and-performance.md) | — |
 
-| Need / Task | Open directly |
-|---|---|
-| Design rules: scope/exceptions, Defaults, colors, typography, shapes, card spacing, icons/tags, i18n, a11y | [Design system rules](references/rules/design-system.md) |
-| Shell & nav rules: hosts, greenfield invariants, top bars, routes/back, adaptive layout, tabs/pagers, insets, scroll, blur/Glass | [Page shell rules](references/rules/page-shell.md) |
-| Settings & overlay rules: hierarchy, preference contract, validation, search, popup lifetime, dialogs, sheets/reordering | [Settings & overlay rules](references/rules/settings-and-overlays.md) |
-| State & ops rules: ownership, persistence, async, lazy lists/icons, feedback/Snackbar, motion, permissions, import/export | [State & performance rules](references/rules/state-and-performance.md) |
-| Decision order, ownership worksheet, Greenfield single page, Brownfield evolution, UI review & audit | [Workflows](references/workflows.md) |
-| Multi-destination app shell (`NavDisplay` + `HorizontalPager` + floating/bottom bar + `SelectionCoordinator`) | [App shell & navigation](references/app-shell-and-navigation.md) |
-| Top bar status-bar extension, scroll/refresh/overscroll diagnosis, grouped cards & mutually exclusive popups | [Layout patterns](references/layout-patterns.md) |
-| Optional Glass adoption, backdrop recording hierarchy, ordinary -> Glass migration & dual-theme coexistence | [Glass adoption](references/glass-adoption.md) |
+*(Shorthand paths expand as shown in `miuix-components/references/source-verification.md`.)*
 
-## Implementation and Code Delivery
+## Delivery Check
 
-1. Reuse existing theme, route, state, inset, and host owners before introducing new wrappers; build greenfield multi-page shells with real typed routes, placeholder sibling pages, and one selection coordinator before adding per-page polish.
-2. Verify all concrete Miuix symbols, overloads, Defaults, closed constraints, and choreography via `miuix-components` before emitting target code (route via `miuix-components/references/` first, then inspect pinned upstream `.kt` source & `Demo`/`example/` via GitHub Raw URL or local checkout rather than guessing).
-3. Keep conformance, API verification, compilation, rendered visuals, and performance separate in reports; state unverified runtime/visual checks cleanly rather than assuming compilation proves rendering.
+- Reuse existing theme, route, state, inset, and host owners before adding wrappers.
+- Verify concrete symbols, overloads, and Defaults via `miuix-components` (source-verified, never guessed).
+- Report conformance, API verification, compilation, and runtime/visual checks separately.

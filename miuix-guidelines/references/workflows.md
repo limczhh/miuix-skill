@@ -1,6 +1,7 @@
 # Page Workflows, Decision Order, and UI Review
 
-Consolidated workflow guide for choosing design roles, mapping page ownership, starting Greenfield single pages, evolving Brownfield seams, and auditing UI quality. Enforce rules from [rules/](rules/design-system.md); verify concrete APIs via `miuix-components`.
+Workflow guide for choosing design roles, mapping page ownership, Greenfield/Brownfield changes, and UI audits.
+Enforce [rules/](rules/design-system.md); verify APIs via `miuix-components`.
 
 Contents: [design decision order](#design-decision-order) · [page boundary & ownership](#page-boundary-and-ownership-worksheet) · [greenfield single page](#greenfield-single-page-workflow) · [brownfield evolution](#brownfield-evolution-workflow) · [UI review & evidence](#ui-review-workflow)
 

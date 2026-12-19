@@ -1,7 +1,7 @@
 {
   "name": "miuix-skills",
   "version": "0.9.5-rc06",
-  "description": "Miuix 0.9.5-rc06 skills for source-verified library contracts, greenfield app shells, and page composition.",
+  "description": "Miuix 0.9.5-rc06 Android skills for source-verified library contracts, app shells, and page composition.",
   "repository": "https://github.com/limczhh/miuix-skill",
   "keywords": [
     "android",
@@ -16,8 +16,8 @@
   ],
   "interface": {
     "displayName": "Miuix Skills",
-    "shortDescription": "Source-grounded Miuix Compose UI skills.",
-    "longDescription": "Two complementary skills for Miuix Compose UI: one verifies library contracts against pinned source, and one guides complete page and greenfield app-shell composition, including pager-backed destinations, route boundaries, and floating navigation.",
+    "shortDescription": "Source-grounded Miuix Android Compose UI skills.",
+    "longDescription": "Two complementary skills for Miuix Android Compose UI (including tablets/foldables): one verifies library contracts against pinned source, and one guides complete page and greenfield app-shell composition, including pager-backed destinations, route boundaries, and floating navigation.",
     "developerName": "miuix-skill",
     "category": "Developer Tools",
     "capabilities": [
@@ -25,9 +25,9 @@
     ],
     "websiteURL": "https://github.com/limczhh/miuix-skill",
     "defaultPrompt": [
-      "Verify the exact Miuix API and module for this component.",
-      "Design this Miuix page from its skeleton and ownership boundaries.",
-      "Build a complete greenfield Miuix app shell with peer pages, typed routes, and a floating bottom navigation bar."
+      "Verify the exact Miuix Android API and module for this component.",
+      "Design this Miuix Android page from its skeleton and ownership boundaries.",
+      "Build a complete greenfield Miuix Android app shell with peer pages, typed routes, and a floating bottom navigation bar."
     ]
   }
 }

@@ -1,6 +1,7 @@
 # Glass Adoption and Migration Guide
 
-Use for new Glass surfaces or migrating/coexisting ordinary and Glass chrome while preserving state, hosts, and fallbacks. Enforce [Blur and Glass rules](rules/page-shell.md#blur-and-glass) and [Popup lifetime rules](rules/settings-and-overlays.md#popup-family-and-lifetime). Verify exact `miuix-glass` / `miuix-blur` / `miuix-material` APIs, current defaults, and component fallback behavior via `miuix-components`.
+Guide for new Glass surfaces or migrating/coexisting ordinary and Glass chrome.
+Enforce [Blur and Glass rules](rules/page-shell.md#blur-and-glass) and verify APIs/fallbacks via `miuix-components`.
 
 Contents: [migration scope](#choose-the-migration-scope) · [recording hierarchy](#background-recording-hierarchy) · [replacement map](#ordinary-to-glass-replacement-map) · [top-bar & overlay coexistence](#top-bar-linkage-and-overlay-adapters) · [policy & acceptance](#coexistence-policy-and-acceptance)
 
@@ -35,22 +36,23 @@ shell or page root
 | `TopAppBar` + blur wrapper | `GlassTopAppBar` | Same `MiuixScrollBehavior` & back/actions (`28.dp` top-bar button icons vs `24.dp` ordinary); remove ordinary blur wrapper; pass foreground safe insets via `contentModifier`; `expandable = false` for compact wide header |
 | `NavigationBar` / `FloatingNavigationBar` | `GlassNavigationBar` | Same coordinator & `selectedIndex`; convert to `GlassNavigationItem`; update bottom spacing policy |
 | `NavigationRail` | `GlassNavigationRail` | **Different overlay/morph layout** + `GlassNavigationRailState`: coordinate clearance & title obstruction from `progress`, keep outside recording |
-| `TabRow` / `TabRowWithContour` | `GlassTabRow` / `GlassScrollableTabRow` / `GlassSegmentedTabRow` | Share coordinator (`selectedIndex`/`onSelect` on Glass vs `selectedTabIndex`/`onTabSelected` on ordinary); hold intent lock on `GlassSegmentedTabRow`; turn off material via `surfaceAlpha = 0f` (`GlassTabRow` & `GlassScrollableTabRow` allow `Backdrop?`; `GlassSegmentedTabRow` requires non-null `Backdrop`) |
+| `TabRow` / `TabRowWithContour` | `GlassTabRow` / `GlassScrollableTabRow` / `GlassSegmentedTabRow` | Share coordinator; watch param asymmetry & `surfaceAlpha = 0f` (`miuix-components/references/bars-scroll-and-navigation.md`) |
 | `IconButton` | `GlassIconButton` | Inherits header context inside `GlassTopAppBar` and `GlassBottomSheet` headers; supply `backdrop` standalone; has NO `enabled` arg (use ordinary `IconButton` or semantic adapter if disabling needed) |
 | `TextField` in Glass modal | `GlassTextField` | State-based `TextFieldState`; host keeps focus & validation |
-| Full-screen search | `GlassSearchOverlay` (only if defaults fit) | In-page search owner (not a route) with **closed** `TextFieldState` (no suggestion write-back), hardcoded `ImeAction.Done` (no `onSearch`), and opaque `surface` backdrop (hides wallpaper) — use ordinary `SearchBar`/`InputField` or custom bar when those are required |
+| Full-screen search | `GlassSearchOverlay` (only if defaults fit) | Closed limits (no write-back, no `onSearch`, opaque `surface`) — see `miuix-components/references/glass-and-blur.md#glass-search-and-text-input` |
 | `FloatingActionButton` / `Toolbar` | `GlassFloatingActionButton` / `Toolbar` | Same `Scaffold` slots; omit extra app rim/blur wrappers (`stroke` & `shadow` built in) |
 | `OverlayDialog` | `motion = DialogMotion.Glass` + `glassDialogSurface`, or `GlassDialog` | Preserve show/draft/finished lifecycle; button row uses `GlassDialogButton(onClick, role = GlassDialogButtonRole.*)` |
-| `OverlayBottomSheet` | `motion = SheetMotion.Glass` + `glassBottomSheetSurface`, or `GlassBottomSheet` | `GlassBottomSheet` defaults `progressiveBlur = false` (header sits above body, `0.dp` `innerPadding`; enable `progressiveBlur = true` to overlay header and consume `innerPadding`), defaults `GlassBottomSheetDefaults.InsideMargin`, and omits bottom edge stroke |
+| `OverlayBottomSheet` | `motion = SheetMotion.Glass` + `glassBottomSheetSurface`, or `GlassBottomSheet` | Defaults `progressiveBlur = false` (`0.dp` `innerPadding`); enable `true` to overlay header |
 | `WindowDialog` / `WindowBottomSheet` | Keep Window or migrate explicitly | Glass wrappers are `Scaffold`-hosted, **not** Window replacements |
-| `Card` in Glass sheet/dialog vs custom panel | `GlassCard` inside `GlassBottomSheet`/`GlassDialog`; `glassPanel` only for custom sampled boxes | `GlassCard` draws translucent fill without sampling backdrop (auto `surfaceContainer` in light/Monet sheet fallback); keep ordinary `Card` on normal pages |
-| Anchored/cascading menus & Dropdown row | **`GlassIconDropdownMenu`** first (`entries`); `glassSurface` + surface overload, `GlassPopup`/`GlassTransformPopup`, or `GlassDropdownPreference` | Prefer `GlassIconDropdownMenu` for `GlassIconButton` cascading menus (`rememberGlassPopupAnchor` in root `Box`); drop to `GlassTransformPopup` + `GlassSecondaryPopup` only for custom panel layouts; `GlassDropdownPreference` is `Scaffold`-hosted |
-| Variable symbols | Optional `MiuixIcons.Symbol` (`miuix-icons-symbol`) | Render via `Symbol` / `rememberSymbolPainter`, or cached `.toImageVector()` for `ImageVector` slots; verify exact symbol names in `miuix-components` |
+| `Card` in Glass sheet/dialog vs custom panel | `GlassCard` (in Glass overlays); `glassPanel` (custom sampled boxes) | `GlassCard` draws translucent fill without sampling; keep ordinary `Card` on normal pages |
+| Anchored/cascading menus & Dropdown row | **`GlassIconDropdownMenu`** first; `GlassDropdownPreference` | Only drop to `GlassTransformPopup` + `GlassSecondaryPopup` for custom non-menu panels |
+| Variable symbols | Optional `MiuixIcons.Symbol` | See `miuix-components/references/effects-and-icons.md` for render helpers & exact names |
 
 ## Top-Bar Linkage and Overlay Adapters
 
-- **Header child material sync (`GlassTabRow` / pills in `bottomContent`)**: Match `GlassTopAppBar`'s boolean overlap threshold (`listState.canScrollBackward || (scrollBehavior?.state?.overscrollOffset ?: 0f) < -1f`), animated via `GlassMotion.topBarButtonFloat()`, driving child `surfaceAlpha` without trying to re-invent `visualContentOffset`.
-- **Host-preserving Overlay migration** (keep `show = false` composed until `onDismissFinished`):
+- **Header child material sync (`GlassTabRow` / pills in `bottomContent`)**: match `GlassTopAppBar`'s overlap threshold (`listState.canScrollBackward || (scrollBehavior?.state?.overscrollOffset ?: 0f) < -1f`; `GlassTopAppBar.kt:352,369`).
+  Animate via `GlassMotion.topBarButtonFloat()` to drive child `surfaceAlpha`.
+- **Host-preserving Overlay migration** (keep composed until `onDismissFinished`; see `miuix-components/references/overlays-and-windows.md`):
 
 ```kotlin
 OverlayDialog(
@@ -70,4 +72,4 @@ Use `OverlayBottomSheet(motion = SheetMotion.Glass, surface = glassBottomSheetSu
 - Distinguish **presentation family** (ordinary vs Glass) from **effect capability** (runtime shader support + blur setting). Keep one canonical state/route/pager owner above both.
 - **Latch active popup sessions**: Do not switch an open popup between Window and Overlay or recreate an active editor mid-session; apply style switches on reopen or after `onDismissFinished`.
 - Remove obsolete ordinary blur wrappers once migrated (retain ordinary components only for active coexistence or fallback branches).
-- **Verify**: both presentations, blur on/off on shader-capable devices, unsupported-API fallback separately, light/dark/Monet themes, compact/wide/RTL, scroll/rebound, cancel/reopen, and render inspection confirming no self-sampling or double scrim.
+- **Verify**: both presentations, blur on/off on shader-capable devices, unsupported-API fallback, light/dark/Monet, compact/wide/RTL, scroll/rebound, cancel/reopen, and render checks.

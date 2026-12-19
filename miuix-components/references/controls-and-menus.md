@@ -1,52 +1,57 @@
 # Controls, Inputs, Preferences, and Menus
 
-Inspect pinned `0.9.5-rc06` `.kt` source and `docs/demo/` (plus `docs/components/basic/...`, `docs/components/extended/...`) via Raw URL or local checkout for full signatures and implementation details; this reference maps selection boundaries, overload traps, and host contracts.
+Inspect pinned `0.9.5-rc06` `.kt` source and `docs/demo/` for full signatures.
 
-Contents: [buttons & actions](#buttons-and-floating-actions) · [TextField](#textfield) · [progress](#progress-indicators) · [controls & pickers](#selection-controls-and-pickers) · [search](#searchbar-inputfield-and-searchclearbutton) · [preference vs menu](#choose-a-preference-or-menu-family) · [preference & menu contracts](#preference-and-menu-contracts)
+Contents: [buttons](#buttons-and-floating-actions) · [TextField](#textfield) · [progress](#progress-indicators) · [controls & pickers](#selection-controls-and-pickers) · [search](#searchbar-inputfield-and-searchclearbutton) · [family picker](#choose-a-preference-or-menu-family) · [demo index](#preference-and-menu-demos) · [contracts](#preference-and-menu-contracts)
 
 ## Buttons and Floating Actions
 
-- `Button` / `TextButton`: `docs/components/basic/button.md` (`top.yukonga.miuix.kmp.basic`). **`ButtonDefaults` owns BOTH**: pass `colors = ButtonDefaults.buttonColors(color = ...)` or `.buttonColorsPrimary()` to `Button`, and `ButtonDefaults.textButtonColors()` / `.textButtonColorsPrimary()` to `TextButton` (parameter is `color`, not `containerColor`, and there is no `TextButtonDefaults`).
-- `IconButton`: `docs/components/basic/iconbutton.md` (`IconButton.kt`); owns button semantics and 40 dp default touch target.
-- `FloatingActionButton` / `FloatingToolbar`: `docs/components/basic/floatingactionbutton.md`, `floatingtoolbar.md`. Put inside `Scaffold`'s `floatingActionButton` / `floatingToolbar` slots so Snackbar clearance applies automatically. Note `FloatingActionButton` defaults `containerColor` to `primary` while inner `Surface` content defaults to `onSurface` (explicitly set `Icon(tint = MiuixTheme.colorScheme.onPrimary)` when needed).
+- `Button` / `TextButton` (`top.yukonga.miuix.kmp.basic`, demo `ButtonDemo.kt`):
+  - `ButtonDefaults` owns **both**: `buttonColors(color = ...)` / `buttonColorsPrimary()`, `textButtonColors()` / `textButtonColorsPrimary()`.
+  - Parameter is `color` (not `containerColor`); no `TextButtonDefaults`.
+- `IconButton` (demo `IconButtonDemo.kt`): button semantics, 40 dp default touch target.
+- `FloatingActionButton` / `FloatingToolbar` (demos `FloatingActionButtonDemo.kt`, `FloatingToolbarDemo.kt`):
+  - Place in `Scaffold` slots so Snackbar clearance applies.
+  - `FloatingActionButton` defaults `containerColor` to `primary`, content to `onSurface`; pass `Icon(tint = MiuixTheme.colorScheme.onPrimary)` when needed.
 
 ## TextField
 
-Doc: `docs/components/basic/textfield.md` (`miuix-ui/.../basic/TextField.kt`).
+Doc: `docs/components/basic/textfield.md` · Demo: `docs/demo/src/commonMain/kotlin/TextFieldDemo.kt`.
 
-- `TextField` has **no** `placeholder`, `isError`, or `supportingText` parameter; compose validation styling/messages externally.
-- `TextField(state = rememberTextFieldState(...))` (`androidx.compose.foundation.text.input.rememberTextFieldState`) is the canonical overload (`InputTransformation`, `OutputTransformation`, `TextFieldLineLimits`, `onKeyboardAction`). Value-based `value: String` / `value: TextFieldValue` overloads are deprecated.
+- No `placeholder`, `isError`, or `supportingText` parameter; compose validation externally.
+- Use `TextField(state = rememberTextFieldState(...))` (`androidx.compose.foundation.text.input.rememberTextFieldState`). Value-based overloads are deprecated.
 
 ```kotlin
 val state = rememberTextFieldState()
 TextField(
     state = state,
     label = "Name",
-    useLabelAsPlaceholder = true, // Moves/shows label as placeholder when empty
+    useLabelAsPlaceholder = true,
     lineLimits = TextFieldLineLimits.SingleLine,
 )
 ```
 
 ## Progress Indicators
 
-Doc: `docs/components/basic/progressindicator.md` (`ProgressIndicator.kt`).
+Doc: `docs/components/basic/progressindicator.md` · Demo: `docs/demo/src/commonMain/kotlin/ProgressIndicatorDemo.kt`.
 
-- Both `LinearProgressIndicator` and `CircularProgressIndicator` provide `progress: () -> Float` overloads for draw-phase reads during high-frequency animation, alongside static `Float` / nullable indeterminate overloads.
+- Both `LinearProgressIndicator` and `CircularProgressIndicator` support `progress: () -> Float` (draw-phase read), static `Float`, and nullable indeterminate.
 
 ## Selection Controls and Pickers
 
-- `Switch` (`docs/components/basic/switch.md`): thumb dragging uses `folmeSpring` position tracking with drag-cancellation arbitration.
-- `Checkbox` (`docs/components/basic/checkbox.md`): takes **`state: ToggleableState` and `onClick: (() -> Unit)?`**, not `checked: Boolean` / `onCheckedChange`. Pass `ToggleableState(checked)` for binary toggles (whereas `CheckboxPreference` takes `checked: Boolean`).
-- `RadioButton` (`docs/components/basic/radiobutton.md`).
-- `Slider` / `VerticalSlider` / `RangeSlider` (`docs/components/basic/slider.md`): support **tap-to-seek** gestures in addition to dragging.
-- `NumberPicker` (`docs/components/basic/numberpicker.md`): `visibleItemCount` must be **odd and `>= 3`** (default `5`); `range` must not be empty.
+- `Switch` (`SwitchDemo.kt`): thumb drag uses `folmeSpring` with drag-cancellation arbitration.
+- `Checkbox` (`CheckboxDemo.kt`): takes `state: ToggleableState` + `onClick: (() -> Unit)?` (`CheckboxPreference` takes `checked: Boolean`).
+- `RadioButton` (`RadioButtonDemo.kt`).
+- `Slider` / `VerticalSlider` / `RangeSlider` (`SliderDemo.kt`): support tap-to-seek and dragging.
+- `NumberPicker` (`NumberPickerDemo.kt`): `visibleItemCount` must be odd and `>= 3` (default `5`); `range` must not be empty.
 
 ## SearchBar, InputField, and SearchClearButton
 
-Doc: `docs/components/basic/searchbar.md` (`SearchBar.kt`, `SearchClearButton.kt`).
+Doc: `docs/components/basic/searchbar.md` · Demo: `docs/demo/src/commonMain/kotlin/SearchBarDemo.kt`.
 
-- `InputField` accepts `color`; the outer `SearchBar` wrapper does not. Pass `Color.Transparent` to `InputField` only when another container intentionally paints/blurs the capsule background.
-- `SearchClearButton` (`top.yukonga.miuix.kmp.basic`) is publicly exported for search clear buttons.
+- `InputField` accepts `color`; outer `SearchBar` does not. Pass `Color.Transparent` only when an ancestor paints/blurs the capsule.
+- `SearchClearButton` (`top.yukonga.miuix.kmp.basic`) is publicly exported.
+- For editable search with write-back, `onSearch`, or visible wallpaper, use `SearchBar` + `InputField` instead of `GlassSearchOverlay` (see [Glass & blur](glass-and-blur.md#glass-search-and-text-input)).
 
 ```kotlin
 var query by rememberSaveable { mutableStateOf("") }
@@ -66,29 +71,47 @@ SearchBar(
 ) { /* Expanded results */ }
 ```
 
-- **`SearchBar` + `InputField` vs `GlassSearchOverlay`**: `InputField` exposes caller-controlled `query`, `onQueryChange`, `onSearch` (`ImeAction.Search`), and `color = Color.Transparent` without painting an opaque full-screen `surface` behind results — use `SearchBar` (or custom `BasicTextField` + `glassPanel`) instead of `GlassSearchOverlay` whenever suggestion write-back, `onSearch`, or wallpaper visibility is needed.
-
 ## Choose a Preference or Menu Family
 
 | User need | Choose | Why |
 |---|---|---|
-| Bare control in custom layout | `Switch` / `Checkbox` / `RadioButton` / `Slider` | Surrounding layout owns label & containment |
-| Complete HyperOS settings row | `*Preference` (`miuix-preference`) | Owns title/summary/disabled visuals & trailing control |
-| Plain-string selector row | `OverlayDropdownPreference` / `WindowDropdownPreference` | Takes `List<String>` + `selectedIndex` |
-| Rich selector row (icon/summary) | `OverlaySpinnerPreference` / `WindowSpinnerPreference` | Takes `DropdownItem`; no `dialogMode` flag |
-| Glass selector row | `GlassDropdownPreference` (`miuix-glass`) | Requires `Backdrop` + `Scaffold` popup host; string items only |
-| Anchored action/multi-choice menu | `*DropdownMenu` family (`miuix-preference/.../menu/`) | Triggered from a row or `IconButton` anchor; not a setting row |
-| Cascading icon submenu | `*IconCascadingDropdownMenu` | Top-level items with `DropdownItem.children` open child submenus |
+| Bare control in custom layout | `Switch` / `Checkbox` / `RadioButton` / `Slider` | Caller owns label & containment |
+| Complete settings row | `*Preference` (`miuix-preference`) | Owns title/summary/disabled & trailing control |
+| Plain-string selector row | `OverlayDropdownPreference` / `WindowDropdownPreference` | `List<String>` + `selectedIndex` |
+| Rich selector row (icon/summary) | `OverlaySpinnerPreference` / `WindowSpinnerPreference` | `DropdownItem`; no `dialogMode` flag |
+| Glass selector row | `GlassDropdownPreference` (`miuix-glass`) | Requires `Backdrop` + `Scaffold`; string items only |
+| Anchored action/choice menu | `*DropdownMenu` (`miuix-preference/.../menu/`) | Triggered from row or `IconButton` anchor |
+| Cascading icon submenu | `*IconCascadingDropdownMenu` | Items with `DropdownItem.children` open submenus |
 
-Choose `Overlay*` (requires `Scaffold` popup host; respects `renderInRootScaffold`) vs `Window*` (standalone platform window layer, omits `renderInRootScaffold`) first; see [Overlays & windows](overlays-and-windows.md).
+See [Overlays & windows](overlays-and-windows.md) for `Overlay*` (page `Scaffold`) vs `Window*` (standalone window).
+
+## Preference and Menu Demos
+
+All demos live under `docs/demo/src/commonMain/kotlin/` (docs under `docs/components/extended/<lowercase>.md`):
+
+| Component | Demo file |
+|---|---|
+| `SwitchPreference` / `ArrowPreference` | `SwitchPreferenceDemo.kt`, `ArrowPreferenceDemo.kt` |
+| `CheckboxPreference` / `RadioButtonPreference` | `CheckboxPreferenceDemo.kt`, `RadioButtonPreferenceDemo.kt` |
+| `SliderPreference` | `SliderDemo.kt` (no standalone `SliderPreferenceDemo.kt`) |
+| `OverlayDropdownPreference` / `WindowDropdownPreference` | `OverlayDropdownPreferenceDemo.kt`, `WindowDropdownPreferenceDemo.kt` |
+| `OverlaySpinnerPreference` / `WindowSpinnerPreference` | `OverlaySpinnerPreferenceDemo.kt`, `WindowSpinnerPreferenceDemo.kt` |
+| `OverlayDropdownMenu` / `WindowDropdownMenu` | `OverlayDropdownMenuDemo.kt`, `WindowDropdownMenuDemo.kt` |
+| `OverlayIconDropdownMenu` / `WindowIconDropdownMenu` | `OverlayIconDropdownMenuDemo.kt`, `WindowIconDropdownMenuDemo.kt` |
+| `OverlayIconCascadingDropdownMenu` / `WindowIconCascadingDropdownMenu` | `OverlayIconCascadingDropdownMenuDemo.kt`, `WindowIconCascadingDropdownMenuDemo.kt` |
 
 ## Preference and Menu Contracts
 
-- **Preference docs (`docs/components/extended/`)**: `switchpreference.md`, `arrowpreference.md`, `checkboxpreference.md`, `radiobuttonpreference.md`, `sliderpreference.md`, `rangesliderpreference.md`, `overlaydropdownpreference.md`, `windowdropdownpreference.md`, `overlayspinnerpreference.md`, `windowspinnerpreference.md`.
-- **Menu docs (`docs/components/extended/`)**: `overlaydropdownmenu.md`, `windowdropdownmenu.md`, `overlayicondropdownmenu.md`, `windowicondropdownmenu.md`, `overlayiconcascadingdropdownmenu.md`, `windowiconcascadingdropdownmenu.md`.
-- **`RadioButtonPreference`**: Hoist `selected` + `onClick`; pass `colors = RadioButtonPreferenceColors` (from `RadioButtonPreferenceDefaults.radioButtonPreferenceColors()`; selected title/summary default to `primary`, no separate `titleColor`/`summaryColor` args); supports `radioButtonLocation = RadioButtonLocation.Start` / `.End`. The whole row owns selection/haptics — do not wrap the glyph in a second `clickable`.
-- **Slots & dependent settings (`startAction`, `endActions`, `bottomAction`)**: Use Miuix row slots instead of Material `leadingContent`/`trailingContent`. `SwitchPreference` / `ArrowPreference` default `endActions: @Composable RowScope.() -> Unit = EmptyEndActions` (non-nullable), whereas `BasicComponent`, `CheckboxPreference`, `RadioButtonPreference`, and `SliderPreference` accept nullable `((RowScope.() -> Unit)?) = null`. Setting `enabled = false` disables row clicks and built-in trailing controls while keeping controlled state intact, but custom `startAction`/`endActions`/`bottomAction` interactive children must receive `enabled` explicitly.
-- **Self-contained Dropdown/Spinner menus & rows (no `expanded` input)**: `OverlayDropdownMenu` / `WindowDropdownMenu`, `OverlayIconDropdownMenu` / `WindowIconDropdownMenu`, `*DropdownPreference`, and `*SpinnerPreference` own `isDropdownExpanded` state internally. Never wrap them in an M3 `DropdownMenu(expanded = ...)` or pass an `expanded` input parameter — supply `items` or `entry` / `entries`, plus optional `onExpandedChange` only to observe state changes:
+- **`RadioButtonPreference`**:
+  - Hoist `selected` + `onClick`; pass `RadioButtonPreferenceDefaults.radioButtonPreferenceColors()` (no `titleColor`/`summaryColor`).
+  - Supports `radioButtonLocation = RadioButtonLocation.Start` / `.End`. Whole row owns selection; do not double-wrap `clickable`.
+- **Slots (`startAction`, `endActions`, `bottomAction`)**:
+  - `SwitchPreference` / `ArrowPreference` default `endActions` to non-nullable `EmptyEndActions`.
+  - `BasicComponent`, `CheckboxPreference`, `RadioButtonPreference`, `SliderPreference` accept nullable `((RowScope.() -> Unit)?) = null`.
+  - `enabled = false` disables row clicks and built-in controls; pass `enabled` into custom slot children explicitly.
+- **Self-contained Dropdown/Spinner state**:
+  - `*DropdownMenu`, `*IconDropdownMenu`, `*DropdownPreference`, and `*SpinnerPreference` own `isDropdownExpanded` internally.
+  - Never pass an `expanded` input parameter; use `onExpandedChange` only to observe changes.
 
 ```kotlin
 var sortIndex by remember { mutableIntStateOf(0) }
@@ -97,14 +120,14 @@ val sortEntry = DropdownEntry(
         DropdownItem(text = label, selected = sortIndex == index, onClick = { sortIndex = index })
     },
 )
-// Inside SmallTopAppBar actions = { ... } (requires miuix-icons-symbol & Scaffold popup host):
+// Inside SmallTopAppBar actions (requires miuix-icons-symbol & Scaffold popup host):
 OverlayIconDropdownMenu(entry = sortEntry, collapseOnSelection = true) {
     Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Sort1), contentDescription = "Sort")
 }
 ```
 
 - **Cascading & Dropdown models (`DropdownEntry`, `DropdownItem` in `.basic`)**:
-  - `DropdownEntry` and `DropdownItem` are regular `@Immutable` classes (with manual `equals`/`hashCode`/`toString`/`copy`/`componentN` and `.toList()` copies) rather than Kotlin `data class` bytecode.
-  - Cascading state tracks entry/item **index position** rather than object reference so selection updates don't close the menu, meaning item ordering must remain stable while the popup is shown; predictive back can interrupt/reverse expand transitions.
-  - On `OverlayIconCascadingDropdownMenu` / `WindowIconCascadingDropdownMenu`, the surface-taking overload inserts `surface: (@Composable (Shape) -> Modifier)?` right after `entry` (check overload signatures before merging params).
-  - Lower-level `OverlayDropdownPopup`, `OverlayDropdownDialog`, `WindowDropdownPopup`, and `WindowDropdownDialog` (`miuix-preference/.../popup/`) place `onDismissFinished: (() -> Unit)? = null` as the **last** parameter (the dialogs also attach a non-interactive `verticalScrollBar` automatically).
+  - Regular `@Immutable` classes (manual `equals`/`hashCode`/`copy`/`componentN`), not Kotlin `data class`.
+  - Cascading tracks **index position**, so keep item order stable while open.
+  - Surface-taking `*IconCascadingDropdownMenu` overloads insert `surface: (@Composable (Shape) -> Modifier)?` right after `entry`.
+  - Lower-level `OverlayDropdownPopup` / `OverlayDropdownDialog` / `WindowDropdownPopup` / `WindowDropdownDialog` place `onDismissFinished` **last**.

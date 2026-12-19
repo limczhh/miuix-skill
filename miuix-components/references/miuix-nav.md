@@ -1,14 +1,20 @@
 # `miuix-nav` Routing and Transitions
 
-Self-contained Compose Multiplatform routing runtime for `0.9.5-rc06` (`docs/guide/miuix-nav.md`, `miuix-nav/.../`). Do not confuse with AndroidX Navigation3 APIs.
+Self-contained Android routing runtime (`0.9.5-rc06`). Not AndroidX Navigation3.
+Guide: `docs/guide/miuix-nav.md` · Demo: `docs/demo/src/commonMain/kotlin/NavExpandDemo.kt` · Source: `miuix-nav/.../`.
 
 Contents: [dependency & keys](#dependency-and-route-keys) · [NavDisplay & stack](#navdisplay-and-lifecycle) · [transitions & Expansion](#transitions-expansion-and-back-gestures) · [navigation chrome](#routing-vs-navigation-chrome) · [v1 boundaries](#v1-boundaries)
 
 ## Dependency and Route Keys
 
-Add `top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc06` (`miuix-nav-android` for Android-only). Persistent stack saving (`rememberNavBackStack`) uses `kotlinx.serialization`, so the **consumer module must apply the Kotlin Serialization compiler plugin** matching its Kotlin version (`kotlin("plugin.serialization")` or catalog alias).
+Add `top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc06` (unsuffixed `miuix-nav` only in existing KMP modules).
+Apply the **Kotlin Serialization plugin** (`kotlin("plugin.serialization")`) matching your Kotlin version — required by `rememberNavBackStack`.
+**JVM target 21**: set `compileOptions` / Kotlin `jvmTarget` to `21` (Java 17 fails with `INLINE_FROM_HIGHER_PLATFORM`).
 
 ```kotlin
+import kotlinx.serialization.Serializable
+import top.yukonga.miuix.kmp.nav.core.NavKey
+
 @Serializable
 sealed interface Route : NavKey {
     @Serializable data object Home : Route
@@ -16,8 +22,8 @@ sealed interface Route : NavKey {
 }
 ```
 
-- All keys in `rememberNavBackStack` must be `@Serializable` (`data object` / `data class`, unique `toString()` / `contentKey` — duplicate equal keys cannot be pushed twice).
-- If non-serializable keys use `navBackStackOf(...)`, process-death restoration does not apply.
+- All keys in `rememberNavBackStack` must be `@Serializable` with unique `toString()` / `contentKey` (duplicate equal keys cannot be pushed twice).
+- Non-serializable keys with `navBackStackOf(...)` skip process-death restoration.
 
 ## `NavDisplay` and Lifecycle
 
@@ -30,17 +36,19 @@ NavDisplay(backStack = backStack, onBack = { backStack.removeLastOrNull() }) {
 }
 ```
 
-- `NavBackStack` supports `add`, `removeLastOrNull`, `removeAt`, or top replacement; `NavController` (`rememberNavController`) is a thin wrapper (`push`, `pop`, `replace`, `popUntil` retaining root).
-- Entries get per-entry lifecycles (`RESUMED` on settled top, `STARTED` when covered, cleared when popped) and `SavedStateHandle`/ViewModel stores via `NavEntryViewModel.kt`.
-- **Focus clearing**: `NavDisplay` clears focus whenever the top entry key changes (including while covered entries stay composed) — attach IME/search focus restoration to active entries rather than adding duplicate hacks.
+- `NavBackStack` supports `add`, `removeLastOrNull`, `removeAt`, and top replacement; `NavController` (`rememberNavController`) wraps `push`/`pop`/`replace`/`popUntil`.
+- Entries get per-entry lifecycles (`RESUMED` top, `STARTED` covered, cleared on pop) and `SavedStateHandle`/ViewModel stores (`NavEntryViewModel.kt`).
+- **Focus trap**: `NavDisplay` clears focus whenever the top key changes — attach IME/search focus restoration to active entries.
 
 ## Transitions, Expansion, and Back Gestures
 
-- **Packages**: `NavDisplay`/`NavBackStack`/`NavKey`/`NavController`/`NavDisplayEffects`/`LocalNavTransitionScope`/`rememberNavSystemCornerRadius` live in `top.yukonga.miuix.kmp.nav.core`; `NavTransitions`, `NavMotion`, `NavSwipeDirection`, and `Modifier.navTransitionSource` live in `.nav.transition`; `Modifier.navSwipeDismiss` lives in `.nav.gesture`.
-- **Built-in presets (`NavTransitions`)**: `MiuixDefault` (full-width slide + 1/4 covered parallax), `Modal` (bottom-up sheet-like slide), `Expansion` / `NavTransitions.expansion(containerColor, cornerRadius = 28.dp, motion = NavMotion.Default)`, and `None`. Override per route via `entry(transition = ...)`.
-- **Component Expansion (`NavTransitions.Expansion`)**:
-  - Bind source card/item to its destination route: `Modifier.navTransitionSource(route, cornerRadius = 16.dp, containerColor = Color.Unspecified, corners = NavTransitionCorners(cornerRadius), shape = null, sourceKey = null)`.
-  - Attach `navTransitionSource` **after outer padding and before surface/background/clip**; match its fill color and single-contour outline (no holes), and keep `Card` `pressFeedbackType = PressFeedbackType.None` (default; use `showIndication = true` instead of `SinkFeedback`) so press shrink does not distort captured bounds. When multiple sources bind the same route, the pressed one wins.
+- **Packages**: `core` (`NavDisplay`, `NavBackStack`, `NavKey`, `NavController`, `NavDisplayEffects`, `LocalNavTransitionScope`), `transition` (`NavTransitions`, `NavMotion`, `NavSwipeDirection`, `navTransitionSource`), `gesture` (`navSwipeDismiss`).
+- **Presets**: `MiuixDefault`, `Modal`, `Expansion` / `NavTransitions.expansion(containerColor, cornerRadius, motion)`, `None`. Override per route via `entry(transition = ...)`.
+- **Component Expansion (`NavExpandDemo.kt`)**:
+  - Attach `Modifier.navTransitionSource(route, cornerRadius, containerColor, ...)` **after outer padding and before surface/background/clip**.
+  - Match fill color and single-contour outline; keep `Card` `pressFeedbackType = PressFeedbackType.None` (use `showIndication = true`) so shrink doesn't distort captured bounds.
+  - Destination page must paint an opaque background matching the resolved container color; missing live source falls back to `MiuixDefault`.
+  - Provide a unique `sourceKey` per source inside the same origin→destination pair if recomposed while covered.
 
 ```kotlin
 val containerColor = MiuixTheme.colorScheme.surface
@@ -56,16 +64,18 @@ NavDisplay(backStack = stack, transition = NavTransitions.expansion(containerCol
 }
 ```
 
-  - Destination page must paint an opaque background matching the resolved container color (resolved in order: `expansion(containerColor)`, `NavDisplayEffects.backdropColor`, source `containerColor`). `NavTransitionAnchor` reads live `cornerRadius`, `containerColor`, and `corners` from `NavTransitionSource` so source colors stay up to date across theme switches while covered/popping. Missing live same-window source or opaque color falls back to `MiuixDefault`.
-  - On pop/return, the source needs visible area inside the container (otherwise centered shrink/fade). Provide a unique stable `sourceKey` per source inside the same origin->destination pair if recomposed while covered.
-- **`NavDisplayEffects`**: `enableCornerClip`, `cornerClipRadius` (`rememberNavSystemCornerRadius()` for full-screen host; keep `0.dp` on interior multi-pane `NavDisplay`), `cornerClipMode`, `dimAmount`, `blockInputDuringTransition`, `backdropColor`. Transitions whose `NavTransition.handlesCornerClip(scope)` is `true` (like `Expansion`) own their animated clip and automatically skip `enableCornerClip` while preserving `dimAmount`.
-- **Custom transitions & scopes**: `navDirectionalTransition(push, pop, predictivePop)` and `navGraphicsTransition(...)`. `LocalNavTransitionScope.current` (valid only inside a `NavDisplay` entry) provides coarse `isRunning` for composition plus `relativeDepth`, `role`, `change`, `gesture`, `settle`, `layoutSize`, `layoutDirection`, `density`, `entryKey`, `layoutPositionInWindow`, and `windowToLocal(...)` for deferred draw/graphicsLayer reads. `NavTransition` also offers `Modifier.transformContent(scope)`.
-- **Swipe-to-dismiss**: Opt-in per entry via `entry(swipeDismiss = NavSwipeDirection.LeftToRight)` (`None` by default; physical finger motion, not RTL-mirrored). Consumed pointer release cancels dismissal. Disable outer swipe (`None`) on nested `NavDisplay` routes. In separate platform windows, wrap content in `WindowNavigationEventScope`.
+- **`NavDisplayEffects`**: use `rememberNavSystemCornerRadius()` for full-screen hosts; keep `0.dp` on interior multi-pane `NavDisplay`.
+- Transitions whose `handlesCornerClip(scope)` is `true` (like `Expansion`) skip `enableCornerClip` automatically while preserving `dimAmount`.
+- **`LocalNavTransitionScope.current`**: valid only inside a `NavDisplay` entry (read `isRunning` in composition; read continuous floats in draw/`graphicsLayer`).
+- **Swipe-to-dismiss**: opt-in per entry via `entry(swipeDismiss = NavSwipeDirection.LeftToRight)` (physical direction, not RTL-mirrored). Disable (`None`) on nested routes.
 
 ## Routing vs Navigation Chrome
 
-`NavigationBar` / `NavigationRail` display destinations and should **not** own a separate back stack. Keep destination/pager selection above compact/wide layout branching; use `NavDisplay` for route transitions (`docs/demo/NavExpandDemo.kt` shows Expansion usage).
+`NavigationBar` / `NavigationRail` display destinations and should **not** own a separate back stack.
+Keep destination/pager selection above compact/wide branching; use `NavDisplay` for route transitions.
 
 ## v1 Boundaries
 
-Single flat stack only: no dialog/bottom-sheet scene strategies, no multi-element shared content matching (`Expansion` handles page-container expansion only), no KSP annotation routing, and no built-in `navigateForResult` channel.
+Single flat stack only: no dialog/sheet scene strategies, no multi-element shared elements, no KSP annotation routing, no `navigateForResult`.
+- **Per-tab stack keeping bottom bar**: host a nested `NavDisplay` inside the tab entry with outer `swipeDismiss = None` (`example/shared/src/commonMain/kotlin/NestedNavTestPage.kt`).
+- **Result return**: pass a callback or write into shared state above `NavDisplay` before popping.

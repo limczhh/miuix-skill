@@ -1,39 +1,25 @@
 # Setup, Theme, Host, and Color Lookup
 
-Use for dependencies, platform/SDK constraints, `MiuixTheme` / `ThemeController`, `Scaffold`, `@Preview`, and visual-to-token color resolution at pinned `0.9.5-rc06`.
+Guidebook for Android dependencies, SDK constraints, `MiuixTheme`, `Scaffold`, and semantic color lookup (`0.9.5-rc06`).
+Inspect `docs/guide/theme.md`, `docs/guide/colors.md`, and `miuix-ui/.../theme/Colors.kt` for full token values.
 
-Contents: [dependencies & SDK](#dependencies-and-platform-constraints) · [theme & indication](#theme-controller-and-indication) · [typography](#typography-miuixthemetextstyles) · [Scaffold host](#scaffold-host) · [Preview](#android-studio-preview) · [color rules](#color-semantics-and-visual-lookup) · [visual lookup](#visual-to-semantic-lookup) · [component defaults](#component-color-defaults) · [core roles](#core-color-roles)
+Contents: [dependencies & SDK](#dependencies-and-platform-constraints) · [theme & indication](#theme-controller-and-indication) · [typography](#typography-miuixthemetextstyles) · [Scaffold host](#scaffold-host) · [Preview](#android-studio-preview) · [color rules](#color-semantics-and-visual-lookup) · [visual lookup](#visual-to-semantic-lookup) · [color traps](#component-color-traps) · [core roles](#core-color-roles)
 
 ## Dependencies and Platform Constraints
 
-Upstream `0.9.5-rc06` build versions: Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.3`, JDK 21 (Example additionally uses `androidx.metrics:metrics-performance:1.0.0` for Android `JankStats`, only add if needed).
+Upstream `0.9.5-rc06` versions: Kotlin `2.5.0`, CMP `1.13.0`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.3`, JDK 21.
+Ensure `google()` and `mavenCentral()` are enabled under `dependencyResolutionManagement { repositories { ... } }` in `settings.gradle.kts`.
 
-**Compose Multiplatform (`commonMain` / `desktopMain`):**
+**Pure Android (`-android` artifacts, recommended default):**
 
 ```kotlin
-kotlin {
-    sourceSets {
-        commonMain.dependencies {
-            implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc06")
-            implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.5-rc06") // optional
-            implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:0.9.5-rc06") // optional variable Symbols
-            implementation("top.yukonga.miuix.kmp:miuix-material:0.9.5-rc06") // optional direct material types
-            implementation("top.yukonga.miuix.kmp:miuix-blur:0.9.5-rc06") // optional; Android requires API 33
-            implementation("top.yukonga.miuix.kmp:miuix-squircle:0.9.5-rc06") // optional standalone use
-            implementation("top.yukonga.miuix.kmp:miuix-glass:0.9.5-rc06") // optional Glass family
-            implementation("top.yukonga.miuix.kmp:miuix-nav:0.9.5-rc06") // optional
-        }
-        desktopMain.dependencies {
-            implementation("top.yukonga.miuix.kmp:miuix-window:0.9.5-rc06") // optional; Desktop JVM only
-        }
-    }
+plugins {
+    // Required only when using miuix-nav rememberNavBackStack<T>()
+    kotlin("plugin.serialization") version "2.5.0" // match your project's Kotlin version
 }
-```
 
-**Pure Android (`-android` artifacts):**
-
-```kotlin
 android {
+    // release(37) { minorApiLevel = 2 } requires AGP 9.x (upstream uses AGP 9.5.3).
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -53,32 +39,32 @@ dependencies {
 }
 ```
 
-- **Kotlin Archive (`.kar.xz`) & standalone Desktop**: KMP modules bundle iOS, macOS Native, JS, and WasmJs targets in Kotlin Archive format — always use unsuffixed coordinates (`top.yukonga.miuix.kmp:miuix-ui:0.9.5-rc06`) in KMP projects (do **not** use `-iosarm64`, `-iossimulatorarm64`, `-macosarm64`, `-js`, or `-wasm-js` suffixes). Standalone Kotlin/JVM desktop projects use `-desktop` artifacts (`miuix-ui-desktop`, `miuix-window-desktop`, etc.).
-
-- **AAR `compileSdk` boundary**: Checked Android AAR metadata (`miuix-ui-android`, `miuix-blur-android`, `miuix-glass-android`) declares `minCompileSdk=37` and `minCompileMinorSdk=2` (not decimal `37.2`, nor an invented `compileSdkMinor`).
-- **Android API 24 vs 33 (`miuix-blur` / `miuix-glass`)**: Core modules target `minSdk = 24`; `miuix-blur-android` declares `minSdk = 33`. Apps with `minSdk < 33` using `miuix-glass` must explicitly add `<uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />` in `AndroidManifest.xml` (on `<uses-sdk>`, not composables) and preserve [component fallbacks](glass-and-blur.md#blur-controls-and-fallback-matrix).
+- **Existing KMP projects targeting Android**: use unsuffixed coordinates (e.g. `miuix-ui:0.9.5-rc06`) in `commonMain`. Desktop/iOS/JS/Wasm are out of scope.
+- **AAR `compileSdk` trap**: checked AARs declare `minCompileSdk=37`, `minCompileMinorSdk=2`. AGP 8.x lacks the `release(37) { minorApiLevel = 2 }` DSL — upgrade AGP or verify compatibility.
+- **`miuix-nav-android` JVM target trap**: set `compileOptions` / Kotlin `jvmTarget` to **21** (Java 17 fails with `INLINE_FROM_HIGHER_PLATFORM`).
+- **API 24 vs 33 (`miuix-blur`/`miuix-glass`)**: `minSdk < 33` apps using `miuix-glass` must add `<uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />` in `AndroidManifest.xml` and keep [fallbacks](glass-and-blur.md#blur-controls-and-fallback-matrix).
+- **Android helper (`miuix-core`)**: `getRoundedCorner(): Dp` (`@Composable`, API 31+ with dimen fallback) and `platform(): Platform` are exported transitively via `miuix-ui`.
 
 ## Theme, Controller, and Indication
 
-Guide: `docs/guide/theme.md`. Source (`top.yukonga.miuix.kmp.theme`): `MiuixTheme.kt`, `ThemeController.kt`, `../utils/MiuixIndication.kt`.
+Guide: `docs/guide/theme.md` · Source: `miuix-ui/.../theme/MiuixTheme.kt`, `ThemeController.kt`.
 
-- Use one root `MiuixTheme(controller = remember { ThemeController(ColorSchemeMode.System) })`; do not nest extra `MiuixTheme` per page merely to read tokens (`MiuixTheme.colorScheme` / `MiuixTheme.textStyles`).
-- `ColorSchemeMode` options: `System`, `Light`, `Dark`, `MonetSystem`, `MonetLight`, `MonetDark`. Use fixed `lightColorScheme()`/`darkColorScheme()` only for fixed brand palettes or previews/tests.
-- **Monet & `ThemePaletteStyle.Cmf`**: Both `colorsFromSeed` (with non-null `keyColor`) and Android wallpaper `platformDynamicColors(dark)` (`Build.VERSION_CODES.S+`, observing `theme_customization_overlay_packages` live) map `TonalPalette` values through the same `monetColors(...)` contract (`ThemeColorSpec` publicly exposes `Spec2021` and `Spec2025` — do not invent `Spec2026`). With `keyColor == null`, `ThemeController` delegates to `platformDynamicColors(dark)` without forwarding custom `paletteStyle`/`colorSpec`.
-- **Cutout fix & Indication**: Both `MiuixTheme` overloads install `ProvideDisplayCutoutFix` (gated via `LocalDisplayCutoutFixEnabled`) and supply theme-aware `pressAlpha`/`hoverAlpha`/`focusAlpha` on `MiuixIndication` (which draws its overlay *before* `drawContent()` and holds brief taps for ~200 ms). `MiuixTheme` also provides `MiuixOverscrollFactory` via `LocalOverscrollFactory`.
-- **OriginOS Dark Mode Adaptation (`docs/guide/theme.md`)**: If an Android system app provides both light and dark themes, add `<meta-data android:name="android.vivo_nightmode_support" android:value="false" />` inside `<application>` in `AndroidManifest.xml` to stop OriginOS forced-dark color conversion (`ColorSchemeMode.System` still follows system dark mode). (`VariableSymbolPainter` and `RuntimeShader` also include internal OriginOS/vivo guards.)
+- Use one root `MiuixTheme(controller = remember { ThemeController(ColorSchemeMode.System) })`; do not nest per page.
+- `ColorSchemeMode`: `System`, `Light`, `Dark`, `MonetSystem`, `MonetLight`, `MonetDark`.
+- **Monet trap**: when `keyColor == null`, `ThemeController` delegates to `platformDynamicColors(dark)` without forwarding custom `paletteStyle`/`colorSpec` (`Spec2021`/`Spec2025` only).
+- `MiuixTheme` installs `ProvideDisplayCutoutFix`, `MiuixIndication`, and `MiuixOverscrollFactory` (`LocalOverscrollFactory`).
+- **OriginOS Dark Mode**: add `<meta-data android:name="android.vivo_nightmode_support" android:value="false" />` inside `<application>` if your app ships both light and dark themes.
 
 ## Typography (`MiuixTheme.textStyles`)
 
-Guide: `docs/guide/textstyles.md`, source: `miuix-ui/.../theme/TextStyles.kt` (`top.yukonga.miuix.kmp.theme`).
+Guide: `docs/guide/textstyles.md` · Source: `miuix-ui/.../theme/TextStyles.kt` · Demo: `docs/demo/src/commonMain/kotlin/TextDemo.kt`.
 
-- Read via `MiuixTheme.textStyles.<role>` (NOT `MaterialTheme.typography`); all default styles use `MiuixTheme.colorScheme.onBackground` unless overridden on `Text(..., color = ...)`.
-- Available 14 roles: `title1` (`32sp`), `title2` (`24sp`), `title3` (`20sp`), `title4` (`18sp`), `headline1` (`17sp`), `headline2` (`16sp`), `main` (`17sp`), `paragraph` (`17sp`, `1.2em` line height), `body1` (`16sp`), `body2` (`14sp`), `subtitle` (`14sp`, `Bold`), `button` (`17sp`), `footnote1` (`13sp`), `footnote2` (`11sp`).
-- Customize globally via `defaultTextStyles(...)` passed into `MiuixTheme(textStyles = ...)`.
+- Read `MiuixTheme.textStyles.<role>` (NOT `MaterialTheme.typography`). Default color is `onBackground`.
+- 14 roles: `title1..4`, `headline1..2`, `main`, `paragraph`, `body1..2`, `subtitle`, `button`, `footnote1..2` (customize via `defaultTextStyles(...)`).
 
 ## Scaffold Host
 
-Doc: `docs/components/basic/scaffold.md`, demo: `docs/demo/ScaffoldDemo.kt`. Package: `top.yukonga.miuix.kmp.basic` (`Scaffold`, `FabPosition`, `ToolbarPosition`).
+Doc: `docs/components/basic/scaffold.md` · Demo: `docs/demo/src/commonMain/kotlin/ScaffoldDemo.kt`.
 
 ```kotlin
 Scaffold(
@@ -95,22 +81,19 @@ Scaffold(
 }
 ```
 
-Use `Scaffold.floatingToolbar` + `floatingToolbarPosition` instead of overlaying a toolbar manually so Snackbar spacing remains coordinated.
+Use `Scaffold.floatingToolbar` + `floatingToolbarPosition` so Snackbar spacing stays coordinated.
 
 ## Android Studio Preview
 
-No first-party `@Preview` exists in upstream. When previewing:
-- Supply deterministic fake state, wrap in `MiuixTheme` with explicit Light or Dark `ThemeController` (avoid System/Monet), and wrap `Overlay*` components in a `Scaffold` popup host.
-- Previews do not validate shader/blur, runtime back, focus/IME, or platform windows.
+No upstream `@Preview` exists. Use deterministic state, explicit Light/Dark `ThemeController` (avoid System/Monet), and a `Scaffold` host for `Overlay*` components.
 
 ## Color Semantics and Visual Lookup
 
-Guide: `docs/guide/colors.md`, source: `miuix-ui/.../theme/Colors.kt`.
+Guide: `docs/guide/colors.md` · Demo: `docs/demo/src/commonMain/kotlin/ColorPaletteDemo.kt` · Source: `miuix-ui/.../theme/Colors.kt`.
 
-1. Identify both hue and job (container, paired `on*` content, selected, error, border, divider, disabled).
-2. Prefer the component's `*Defaults` factory first (e.g., dropdown selected items use `tertiaryContainer`, *not* `primaryContainer`).
-3. For custom drawing/wrappers, read `MiuixTheme.colorScheme.<token>` and pair containers with matching `on*` roles (`onPrimary` = content on `primary`).
-4. Do not treat light-theme hex values as permanent meanings under Monet/dynamic colors; for an ambiguous "找一个蓝色", confirm intent or assume `primary`.
+1. Prefer the component's `*Defaults` factory first (e.g. dropdown selected item uses `tertiaryContainer`, not `primaryContainer`).
+2. For custom drawing, read `MiuixTheme.colorScheme.<token>` and pair containers with matching `on*` roles.
+3. Do not hardcode light-theme hex values under Monet/dynamic colors.
 
 ## Visual-to-Semantic Lookup
 
@@ -125,37 +108,33 @@ Sample hex values are from non-Monet `lightColorScheme()` / `darkColorScheme()`.
 | 输入框灰底 | `secondaryContainer` | `#FFF0F0F0` / `#FF434343` | Default `TextFieldDefaults.textFieldColors()` container |
 | 下拉选中浅蓝/深色底 | `tertiaryContainer` / `onTertiaryContainer` | `#FFEAF2FF` / `#FF2B3B54` | Dropdown selected item + content |
 | 红色错误 / 危险 | `error` / `errorContainer` / `onErrorContainer` | `#FFE94634` / `#FFFDF6F4` | No built-in `warning`, `success`, `alert`, or `info` token |
-| 黄色警告/成功/信息 | App semantic token | — | Define explicitly; do not reuse `error` |
+| 黄色警告/成功/信息 | App semantic token | — | Define explicitly (see example below); do not reuse `error` |
 | 页面画布 / 普通表面 | `background` (`onBackground`), `surface` (`onSurface`) | `#FFFFFFFF`/`#FF242424`, `#FFF7F7F7`/black | Generic canvas/surface |
 | Card / 分组容器底 | `surfaceContainer` | `#FFFFFFFF` / `#FF242424` | `CardDefaults.defaultColors()` background |
 | SearchBar 输入胶囊 | `InputField.color` | `#FFF0F0F0` / `#FF292929` | `surfaceContainerHigh`; `SearchBar` wrapper has no `color` |
 | 摘要文字 / 箭头图标 | `onSurfaceVariantSummary` / `onSurfaceVariantActions` | `#99000000` / `#66000000` (light) | Summary vs action affordance |
 | 边框 / 分割线 / 遮罩 | `outline` / `dividerLine` / `windowDimming` | `#FFD9D9D9` / `#FFE0E0E0` / `#4D000000` | Structural roles |
 
-## Component Color Defaults
+## Component Color Traps
 
-- `ButtonDefaults.buttonColorsPrimary()` (`primary`/`onPrimary` + `disabledPrimaryButton`/`disabledOnPrimaryButton`) vs `.buttonColors()` (`secondaryVariant`). `ButtonDefaults` also owns `TextButton` colors: `textButtonColors()` and `textButtonColorsPrimary()` (there is no `TextButtonDefaults`).
-- `CardDefaults.defaultColors()` (`surfaceContainer` + `onSurfaceContainer`). For cards on glass sheets/dialogs, use `GlassCardDefaults.color()` / `.colors()` (translucent fill over blur, automatically switching to opaque `surfaceContainer` inside light or Monet fallback `GlassBottomSheet`).
-- `BasicComponentDefaults.titleColor()` (`onBackground`) / `summaryColor()` (`onSurfaceVariantSummary`).
-- `SwitchDefaults.switchColors()`: checked `primary`/`onPrimary`, unchecked `secondary`/`onSecondary`, disabled `disabledOnPrimary`/`disabledOnSecondary` uniformly across static and Monet themes.
-- `CheckboxDefaults.checkboxColors()`: checked `primary`/`onPrimary`, unchecked `secondary`/`secondary`.
-- `RadioButtonDefaults.radioButtonColors()`: selected `primary`; `RadioButtonPreferenceDefaults.radioButtonPreferenceColors()` uses `primary` for selected title/summary while inner radio glyph keeps `RadioButtonColors`.
-- `SliderDefaults.sliderColors()`: foreground `primary`, background `sliderBackground`, thumb `onPrimary`, with dimmed key points when disabled (`keyPointColor(enabled)` / `keyPointForegroundColor(enabled)`).
-- `TabRowDefaults.tabRowColors()`: unselected `surface`/`onSurfaceVariantSummary`, selected `surfaceContainer`/`onBackground`.
-- `SnackbarDefaults.snackbarColors()`: container `onSecondaryVariant` + content `secondaryVariant`, pill `primary`/`onPrimary`, dismiss `onSurfaceContainerVariant`.
-- `BadgeDefaults`: `error` / `onError`. `TooltipDefaults`: plain uses `onSecondaryVariant`/`secondaryVariant`; rich uses `surfaceContainer`/`onSurfaceContainerVariant`/`onSurfaceContainer`/`primary`.
-- `FloatingActionButton`: container defaults to `primary`, but inner `Surface` defaults content to `onSurface` — do **not** assume automatic `onPrimary`.
-- `ProgressIndicatorDefaults.progressIndicatorColors()`: `primary`, `disabledPrimarySlider`, track `secondaryContainer`.
+Full `*Defaults` definitions live in each component's `.kt` source; watch these non-obvious traps only:
+- `ButtonDefaults` owns both `Button` and `TextButton` (`textButtonColors()` / `textButtonColorsPrimary()`; no `TextButtonDefaults`).
+- `FloatingActionButton`: container defaults to `primary`, **inner `Surface` content defaults to `onSurface`** — set `Icon(tint = onPrimary)` explicitly.
+- `RadioButtonPreferenceDefaults`: selected title/summary default to `primary`, while the inner glyph keeps `RadioButtonColors`.
+- `GlassCardDefaults.color()`: translucent fill over blur, auto-switching to opaque `surfaceContainer` inside light/Monet `GlassBottomSheet` fallbacks.
 - `ScrollBarDefaults.scrollBarColors()`: `Color.Unspecified` resolves `onSurface` thumb and hides track.
-- `BreadcrumbBarDefaults.breadcrumbBarColors()`: `onBackground.copy(.55f)`, highlighted text `onPrimaryContainer` (Monet) / `primary` (static) & highlight background `primaryContainer` (Monet) / `primary.copy(alpha = 0.2f)`, separator `onSurfaceVariantActions`. `DividerDefaults.DividerColor`: `dividerLine`. `DialogDefaults`: `onBackground`, `onSurfaceSecondary`, `background`, `windowDimming`. `BottomSheetDefaults.backgroundColor()`: `surface`/`surfaceContainerHigh` (static light), `surface`/`surfaceVariant` (Monet), or `background` (static dark).
 
 ## Core Color Roles
 
-In `miuix-ui/.../theme/Colors.kt` (no `warning`/`info`/`success`/`blue`/`gray` properties):
-- **Primary**: `primary`, `onPrimary`, `primaryVariant`, `onPrimaryVariant`, `primaryContainer`, `onPrimaryContainer`
-- **Secondary**: `secondary`, `onSecondary`, `secondaryVariant`, `onSecondaryVariant`, `secondaryContainer`, `onSecondaryContainer`, `secondaryContainerVariant`, `onSecondaryContainerVariant`
-- **Tertiary**: `tertiaryContainer`, `onTertiaryContainer`, `tertiaryContainerVariant`
-- **Error**: `error`, `onError`, `errorContainer`, `onErrorContainer`
-- **Surfaces & Text**: `background`, `onBackground`, `onBackgroundVariant`, `surface`, `onSurface`, `surfaceVariant`, `onSurfaceSecondary`, `onSurfaceVariantSummary`, `onSurfaceVariantActions`, `disabledOnSurface`
-- **Containers**: `surfaceContainer`, `onSurfaceContainer`, `onSurfaceContainerVariant`, `surfaceContainerHigh`, `onSurfaceContainerHigh`, `surfaceContainerHighest`, `onSurfaceContainerHighest`
-- **Structural & Slider**: `outline`, `dividerLine`, `windowDimming`, `disabledPrimary*`, `disabledSecondary*`, `sliderKeyPoint`, `sliderKeyPointForeground`, `sliderBackground`
+Defined in `miuix-ui/.../theme/Colors.kt` (no built-in `warning`/`info`/`success`/`blue`/`gray`):
+- Primary/Secondary/Tertiary/Error groups (`primary*`, `secondary*`, `tertiaryContainer*`, `error*`).
+- Surfaces & text (`background`, `surface`, `surfaceVariant`, `surfaceContainer*`, `onSurfaceVariantSummary`, `onSurfaceVariantActions`).
+- Structural & slider (`outline`, `dividerLine`, `windowDimming`, `disabledPrimary*`, `disabledSecondary*`, `slider*`).
+
+Minimal app-level semantic color extension (outside Miuix's built-in `Colors`):
+
+```kotlin
+val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
+val successColor = if (isDark) Color(0xFF4CAF50) else Color(0xFF2E7D32)
+val warningColor = if (isDark) Color(0xFFFFB300) else Color(0xFFED6C02)
+```

@@ -1,13 +1,13 @@
 # Miuix Skills
 
-辅助 AI Agent 开发 **Miuix Compose** 界面的两个 Skill：
+辅助 AI Agent 开发 **Android 平台 Miuix Compose** 界面的两个 Skill：
 
 | Skill | 帮你解决什么问题 | 入口 |
 |---|---|---|
 | **miuix-components**（组件路书） | 选组件、查真实 API、配模块依赖、修编译报错，以及处理相关问题 | [miuix-components/SKILL.md](./miuix-components/SKILL.md) |
 | **miuix-guidelines**（页面规范） | 规划页面布局、多页导航、滚动联动、使用习惯规范与界面检查 | [miuix-guidelines/SKILL.md](./miuix-guidelines/SKILL.md) |
 
-> 当前面向 Miuix **`0.9.5-rc06`**（tag `v0.9.5-rc06` / commit `5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e`）。需要升级旧项目时，直接让 AI 对照 [RC06 迁移指南](./miuix-components/references/rc06-migration.md) 处理即可。
+> 当前仅深度覆盖 **Android**（含平板/折叠屏宽屏适配），面向 Miuix **`0.9.5-rc06`**（tag `v0.9.5-rc06` / commit `5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e`）；Desktop（`miuix-window`）/ iOS / JS / Wasm 不在本 Skill 覆盖范围。`miuix-components` 是**组件路书**（指路到上游 demo/example/源码 + 防坑）；`miuix-guidelines` 是本 Skill 的**设计规范**（规则大头源于上游 `example`/`docs`，其余为贴近小米原生观感做的 Skill 选择）。旧项目升级对照 [RC06 迁移指南](./miuix-components/references/rc06-migration.md)。
 
 ## 写在前面
 
