@@ -54,20 +54,20 @@ Separate conformance status (`satisfied` / `justified exception` / `unresolved`)
 ## Shapes and Clipping
 
 - Preserve component-owned shapes; do not double-wrap stock components with redundant background/clip.
-- Use squircles for continuous-corner custom surfaces where appropriate; keep `RoundedCornerShape` for blur masks, thumbnails, capsules.
+- Use squircles (`rememberSquircleShape(shape)` / `GlassCapsule`) for continuous-corner custom surfaces where appropriate; `Surface` uses its supplied `shape` as-is; keep `RoundedCornerShape` for blur masks, thumbnails, capsules.
 - Background painting does not clip children — place clipping on the owning image/interaction boundary.
 
 ## Grouped Content Cards
 
 - Labeled semantic group: `SmallTitle` **outside and immediately before** `Card` (no duplicate gap spacer).
-- Grouped `Card` external padding: **`12.dp`** horizontal and **`12.dp`** bottom — assign once (`MainPage.kt:214`, `CardDemo.kt:45,66`).
+- Grouped `Card` external padding: **`12.dp`** horizontal and **`12.dp`** bottom — assign once (`MainPage.kt:210`, `CardDemo.kt:45,66`).
 - Keep `insideMargin` separate from the `12.dp` gutter.
 - Fixed small groups share one `Card`; dynamic collections use keyed lazy items/cards. Nested Cards need genuine containment distinction.
 
 ## Icons, Images, and Tags
 
 - Use Miuix icons; secondary-page Back uses localized `contentDescription` and existing navigator.
-- Standalone glyph actions use `IconButton`; top-bar icons: **`24.dp`** ordinary / **`28.dp`** Glass (`MainPage.kt:287,299`).
+- Standalone glyph actions use `IconButton`; top-bar icons: **`24.dp`** ordinary / **`28.dp`** Glass (`MainPage.kt:283,295`).
 - Provider/app rows: **`40.dp`** icon boxes with **`8.dp`** rounded thumbnails and placeholders (Skill 选择).
 - Compact tags: **`10.dp`** H / **`6.dp`** V padding, optional **`16.dp`** icon, **`4.dp`** gap, press feedback only if interactive (Skill 选择).
 

@@ -1,13 +1,13 @@
 # `miuix-nav` Routing and Transitions
 
-Self-contained Android routing runtime (`0.9.5-rc06`). Not AndroidX Navigation3.
+Self-contained Android routing runtime (`0.9.5-rc07`). Not AndroidX Navigation3.
 Guide: `docs/guide/miuix-nav.md` · Demo: `docs/demo/src/commonMain/kotlin/NavExpandDemo.kt` · Source: `miuix-nav/.../`.
 
 Contents: [dependency & keys](#dependency-and-route-keys) · [NavDisplay & stack](#navdisplay-and-lifecycle) · [transitions & Expansion](#transitions-expansion-and-back-gestures) · [navigation chrome](#routing-vs-navigation-chrome) · [v1 boundaries](#v1-boundaries)
 
 ## Dependency and Route Keys
 
-Add `top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc06` (unsuffixed `miuix-nav` only in existing KMP modules).
+Add `top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc07` (unsuffixed `miuix-nav` only in existing KMP modules).
 Apply the **Kotlin Serialization plugin** (`kotlin("plugin.serialization")`) matching your Kotlin version — required by `rememberNavBackStack`.
 **JVM target 21**: set `compileOptions` / Kotlin `jvmTarget` to `21` (Java 17 fails with `INLINE_FROM_HIGHER_PLATFORM`).
 

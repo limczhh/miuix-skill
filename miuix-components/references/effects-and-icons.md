@@ -1,6 +1,6 @@
 # Custom Blur, Material, Squircle, and Variable Symbols
 
-Guidebook for `miuix-icons-symbol`, `miuix-blur`, `miuix-material`, and `miuix-squircle` at `0.9.5-rc06`.
+Guidebook for `miuix-icons-symbol`, `miuix-blur`, `miuix-material`, and `miuix-squircle` at `0.9.5-rc07`.
 Inspect pinned `.kt` source and `docs/guide/` for full parameter lists.
 
 Contents: [Icons](#icons) · [Custom blur pipelines](#custom-blur-pipelines) · [Material & edge strokes](#material-and-edge-strokes) · [Squircle](#squircle)
@@ -9,9 +9,9 @@ Contents: [Icons](#icons) · [Custom blur pipelines](#custom-blur-pipelines) · 
 
 Guide: `docs/guide/icons.md` · Demo: `docs/demo/src/commonMain/kotlin/IconDemo.kt` · Source: `miuix-icons-symbol/.../icon/symbol/`.
 
-- **Explicit dependency**: add `top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06` when app code imports `MiuixIcons.Symbol.*` (`miuix-ui` does not re-export it via `api`).
-- Import `top.yukonga.miuix.kmp.icon.MiuixIcons` + per-symbol `top.yukonga.miuix.kmp.icon.symbol.<Name>` (580 symbols, DCE-friendly).
-- **Do NOT guess Material names** — these do **not** exist in `v0.9.5-rc06`:
+- **Explicit dependency**: add `top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc07` when app code imports `MiuixIcons.Symbol.*` (`miuix-ui` does not re-export it via `api`).
+- Import `top.yukonga.miuix.kmp.icon.MiuixIcons` + per-symbol `top.yukonga.miuix.kmp.icon.symbol.<Name>` (920 symbols, DCE-friendly).
+- **Do NOT guess Material names** — these do **not** exist in `v0.9.5-rc07`:
   - `Warning`, `Alert`, `Error`, `Success`, `Check`, `Home`, `Upload`, `Heart`, `Favorite`, `Star`, `Done`, `Close`, `Trash`, `List`, `Grid`, `Calendar`, `Clock`, `Person`, `User`, `Account`, `Bell`.
   - Use verified equivalents (`Ok`, `Next`, `Close1`/`2`/`3`, `Sort1`/`2`, `CallOutMenu`, `HomeScreen`, `Delete`, `Favorites`, `ListView`, `GridView`, `UploadCloud`, `SearchBoxClear`, `Notifications`).
   - Check any unlisted name directly in `docs/guide/icons.md` or `miuix-icons-symbol/.../icon/symbol/`.
@@ -54,7 +54,8 @@ Guide: `docs/guide/material.md` · Source: `miuix-material/.../material/`.
 - Capability & cache helpers (`top.yukonga.miuix.kmp.material`): `isRuntimeShaderSupported`, `isRenderEffectSupported`, `RuntimeShaderCache`, `LocalRuntimeShaderCache`, `ShaderBrushCache`.
 - `DeviceTilt` and `rememberDeviceTilt` live in `top.yukonga.miuix.kmp.material.sensor`.
 - Use `EdgeStrokes` for ordinary blurred rims and `GlassEdgeStrokes` for Glass panels; draw strokes separately from `drawBackdrop` with the matching shape.
-- `GlassShape.requiresContinuousMask(size, density)` skips offscreen mask passes on rects, circles, capsules, and zero-smoothing shapes.
+- `GlassShape(extension = GlassDefaults.Extension)` (`1.1f`, clamped `[1f, 2f]`; replaces removed `smoothing`). `GlassShape.requiresContinuousMask(size, density)` returns `false` when `extension <= 1f` or no corner extends.
+- `GlassCapsule` (`top.yukonga.miuix.kmp.material`): capsule `GlassShape` with radius = half shorter side.
 - **Tilt-driven lights** (avoid 50Hz recomposition):
 
 ```kotlin
@@ -74,6 +75,7 @@ Modifier
 Guide: `docs/guide/squircle.md` · Source: `miuix-squircle/.../squircle/` (transitive via `miuix-ui`).
 
 - Public modifiers: `squircleBackground`, `squircleClip`, `squircleSurface`, `squircleBorder`, plus layout-direction-agnostic `absoluteSquircleBackground` / `Surface` / `Clip`.
+- Helper: `rememberSquircleShape(shape)` (`top.yukonga.miuix.kmp.squircle`) resolves `RoundedCornerShape`, `AbsoluteRoundedCornerShape`, or `GlassShape` against `isSquircleEnabled()`; `Surface` uses its supplied `shape` as-is.
 - There is **no** `SquircleShape` class. Low-level `Path.addSquircleRect` supports uniform and per-corner pixel radii (`SquircleDefaults.Extension = 1.1f`, clamped `[1.0, 2.0]`).
 - Below Android API 33 or when `LocalSquircleEnabled` is `false`, modifiers fall back automatically to `RoundedCornerShape`.
-- Pure capsules use hardware `CircleShape`; oversized nodes (`> 4096 px` side or `> 4096 × 2160` area) fall back to cached `Path` clipping.
+- Circular capsules (`extension = 1.0f`) bypass the offscreen layer; oversized nodes (`> 4096 px` side or `> 4096 × 2160` area) fall back to cached `Path` clipping.

@@ -43,16 +43,16 @@ Follow [App shell & navigation](../app-shell-and-navigation.md) before page deta
 ## Navigation and Adaptive Layout
 
 - Persistent bottom bars, floating bars, and rails share **one** selection state across compact/wide resize.
-- Floating navigation spacing: **`12.dp`** horizontal (`NavigationBar.kt:510,513`; no extra `Spacer` if component provides item spacing).
+- Floating navigation spacing: **`12.dp`** horizontal (`NavigationBar.kt:362,528`; no extra `Spacer` if component provides item spacing).
 - Compute compact vs wide in **1 shared helper**: `width >= 840.dp`, or `width >= 600.dp` when `height/width < 1.2` (`AdaptiveUtils.kt`).
 - Re-evaluate on resize; keep scrolling/inputs usable inside centered max-width bodies.
-- `GlassNavigationRail` is a full-space overlay morphing to a top capsule: coordinate clearance from its single rail state, keep outside recording.
+- `GlassNavigationRail` is a full-space overlay morphing to a top capsule: coordinate clearance from its single rail state (`MinTopInset = 8.dp`, respects parent `windowInsetsPadding`), keep outside recording.
 
 ## Tabs and Pagers
 
 - Put page tabs in the top bar bottom slot or fixed header boundary (`12.dp` horizontal gutter, `12.dp` bottom gap) (Skill 选择).
 - Use transparent unselected fill inside blurred bars. Keep per-tab scroll/filter state independent.
-- **Peer-page switch motion**: **2 pages -> `EaseInOut` (`~300 ms`)**; **3+ pages -> direct switch** via one shared coordinator (Skill 选择; `AppContent.kt:1137` uses `springAnimateToPage`).
+- **Peer-page switch motion**: **2 pages -> `EaseInOut` (`~300 ms`)**; **3+ pages -> direct switch** via one shared coordinator (Skill 选择; `AppContent.kt:1134` uses `springAnimateToPage`).
 - **Intent lock**: synchronously set `selectedIndex` + `isNavigating = true` during programmatic snap.
 - When unlocked, sync `selectedIndex` from **`currentPage`** (never predictive `targetPage`).
 - Release lock on completion, cancellation, or swipe takeover; stale cancelled jobs must not unlock newer requests.
@@ -61,7 +61,7 @@ Follow [App shell & navigation](../app-shell-and-navigation.md) before page deta
 ## Insets and Content Padding
 
 - Combine host, page, and system-safe padding in **1 shared helper**: take `max` of overlapping edges, add non-overlapping slots + extras.
-- **Consume once** at the primary scroll/content boundary (`12.dp` bottom room for standalone scroll pages; `PullToRefreshPage.kt:152`, `NavigateTestPage.kt:91`).
+- **Consume once** at the primary scroll/content boundary (`12.dp` bottom room for standalone scroll pages; `PullToRefreshPage.kt:143`, `NavigateTestPage.kt:91`).
 - Do not hardcode status/navigation bar heights; test cutouts, caption bars, and IME avoidance.
 - **Status-bar background ownership**: bar background **MUST** extend behind status bar; title/controls stay inside safe top insets.
 - Check status-bar icon contrast across expanded, collapsed, rebound, and effects-off states.
@@ -76,7 +76,7 @@ Follow [App shell & navigation](../app-shell-and-navigation.md) before page deta
 ## Blur and Glass
 
 - Resolve runtime shader support and user blur preference in one owner; keep background sampling vs foreground transition blur distinct.
-- Standard blurred bar: dedicated sibling layer behind transparent bar (`25f` blur, `surface` `0.8f` alpha; floating: `surfaceContainer` `0.6f`; `AppContent.kt:755-761,827-833`).
+- Standard blurred bar: dedicated sibling layer behind transparent bar (`25f` blur, `surface` `0.8f` alpha; floating: `surfaceContainer` `0.6f`; `AppContent.kt:759-762,829-832`).
 - Never record a sampling surface, popup host, or scrim inside its own `Backdrop`; keep an opaque fill inside recorded scenes.
 - Never use `alpha = 0f` or `0f` radius as a universal off switch — check each component's fallback contract in `miuix-components`.
 

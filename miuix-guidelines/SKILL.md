@@ -1,6 +1,6 @@
 ---
 name: miuix-guidelines
-description: "Use when designing, composing, reviewing, refactoring, or auditing Miuix Android pages and app shells (including tablets/foldables): screen ownership, visual hierarchy, `SmallTitle` + `Card` (`12.dp`/`16.dp`) spacing, status-bar/insets handling, compact/wide adaptive navigation, `HorizontalPager` + `SelectionCoordinator`, `NavDisplay` route boundaries, settings/dependent controls/drafts/overlays, UI state/error/Snackbar, and scroll/refresh/overscroll coordination (including '普通页面', '设置页', '页面太乱', '状态栏延伸', '加底部悬浮导航', '代码规范检查'). Leave exact symbol/import/API lookups and `0.9.5-rc06` contracts to `miuix-components`."
+description: "Use when designing, composing, reviewing, refactoring, or auditing Miuix Android pages and app shells (including tablets/foldables): screen ownership, visual hierarchy, `SmallTitle` + `Card` (`12.dp`/`16.dp`) spacing, status-bar/insets handling, compact/wide adaptive navigation, `HorizontalPager` + `SelectionCoordinator`, `NavDisplay` route boundaries, settings/dependent controls/drafts/overlays, UI state/error/Snackbar, and scroll/refresh/overscroll coordination (including '普通页面', '设置页', '页面太乱', '状态栏延伸', '加底部悬浮导航', '代码规范检查'). Leave exact symbol/import/API lookups and `0.9.5-rc07` contracts to `miuix-components`."
 ---
 
 # Miuix UI Guidelines
@@ -30,7 +30,7 @@ Design spec aimed at Xiaomi native-app feel: most rules derive from upstream `ex
 
 ## Direct Routes
 
-| Task / Need | Open 1 file | Upstream demo / example (`v0.9.5-rc06`) |
+| Task / Need | Open 1 file | Upstream demo / example (`v0.9.5-rc07`) |
 |---|---|---|
 | Standalone page, top bar status-bar extension, scroll/refresh conflict, grouped cards | [Layout patterns](references/layout-patterns.md) | `example/shared/.../SettingsPage.kt`, `docs/demo/.../TopAppBarDemo.kt` |
 | Multi-tab app shell (`NavDisplay` + `HorizontalPager` + floating/bottom bar) | [App shell & navigation](references/app-shell-and-navigation.md) | `example/shared/.../AppContent.kt`, `docs/demo/.../NavigationBarDemo.kt` |

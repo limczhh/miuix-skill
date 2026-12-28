@@ -1,6 +1,6 @@
 # Bars, Scroll, Refresh, Pagers, and Navigation Chrome
 
-Inspect pinned `0.9.5-rc06` `.kt` source and `docs/demo/` for full signatures.
+Inspect pinned `0.9.5-rc07` `.kt` source and `docs/demo/` for full signatures.
 
 Contents: [TopAppBar](#top-app-bar-and-scrollbehavior) · [PullToRefresh & overscroll](#pulltorefresh-and-overscroll) · [ScrollBars](#scrollbars) · [TabRow & Pager](#tabrow-and-pager) · [BreadcrumbBar](#breadcrumbbar) · [Cards & SmallTitle](#cards-and-smalltitle) · [NavigationBar & Floating](#navigationbar-and-floatingnavigationbar)
 
@@ -129,5 +129,5 @@ Doc: `docs/components/basic/navigationbar.md` · Demo: `docs/demo/src/commonMain
 - `colors` precedes optional `badge` (use named `badge = { Badge { ... } }` if omitting `colors`).
 - `NavigationRailItem` (`NavigationRailDemo.kt`) also uses `icon: ImageVector, label: String` and has no `colors` parameter.
 - Place `FloatingNavigationBar` in `Scaffold.bottomBar`. Watch spelling: **`horizontalOutSidePadding`** (capital `S`).
-- With `defaultWindowInsetsPadding = true`, bottom bars share one inset calculation (`maxOf(24.dp, navBar, cutout, animatedCaptionBar)`).
+- With `defaultWindowInsetsPadding = true`, bottom bars take the max of system bottom insets (`navigationBars`, `displayCutout`, animated `captionBar`) and a screen-corner-derived minimum gap (`NavigationBar`: `min(R × 0.25, 21.dp)`, `0.dp` if `R` unknown; `FloatingNavigationBar`: `(R × 0.38).coerceIn(12.dp, 28.dp)`, fallback `21.dp`).
 - Defaults: `NavigationBarDefaults.ItemHeight = 56.dp`, `NavigationBarDefaults.BottomPadding = 8.dp` (max height compaction above large insets).

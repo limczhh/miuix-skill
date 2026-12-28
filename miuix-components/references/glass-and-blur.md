@@ -1,6 +1,6 @@
 # Glass Components and Blur Controls
 
-Guidebook for Glass/translucent/backdrop-sampled UI and runtime fallbacks (`0.9.5-rc06`).
+Guidebook for Glass/translucent/backdrop-sampled UI and runtime fallbacks (`0.9.5-rc07`).
 Inspect `docs/components/glass/glass*.md`, `docs/demo/src/commonMain/kotlin/Glass*Demo.kt`, and `miuix-glass/.../glass/*.kt` for full signatures.
 For custom Blur shaders, TiltLight, Squircle, and Symbols, see [Effects & icons](effects-and-icons.md).
 
@@ -19,15 +19,16 @@ Guide: `docs/guide/glass.md` · Packages: `.glass`, `.blur`, `.material`.
 ## Glass Bars, Navigation, and Tabs
 
 - **`GlassTopAppBar`** (`glasstopappbar.md`, `GlassTopAppBarDemo.kt`):
-  - Two overloads: `ScrollBehavior`-driven or explicit `isContentScrolled`. Neither accepts `visualContentOffset`.
-  - `modifier` sizes outer frame/band; `contentModifier` applies foreground safe insets. `expandable = false` for compact fixed title.
-  - Progressive band (`BandOverhang = 10.dp`, `ProgressiveBlurRadius = 32.dp`) needs non-null `backdrop`; `titleBlurRadius = 0.dp` disables title blur independently.
+  - Two overloads: `ScrollBehavior`-driven or explicit `isContentScrolled`. Supports `showAlternateButtons` / `alternateNavigationIcon` / `alternateActions` to swap bar controls.
+  - `modifier` sizes outer frame/band; `contentModifier` applies foreground safe insets. `expandable = false` for compact fixed title; default controls sit ≥ `12.dp` from window top (aligned with `GlassNavigationRail`).
+  - Progressive band (`BandOverhang = 10.dp`, floored to `ProgressiveBlurOverhang = 18.dp`, `ProgressiveBlurRadius = 20.dp`, `ProgressiveBlurRampDistance = 48.dp`) needs non-null `backdrop`; `titleBlurRadius = 0.dp` disables title blur independently.
   - Default `bandBrush` scales with collapse progress when `expandable = true`, or scroll state otherwise. Custom `Brush` falls back to flat background.
-- **`GlassNavigationBar`** (`glassnavigationbar.md`, `GlassNavigationBarDemo.kt`):
-  - Takes `items: List<GlassNavigationItem>`, `selectedIndex`, `onSelect`, `backdrop: Backdrop?` (cached `ImageVector` icons).
-  - `backdrop = null` disables sampling; `material = null` does not. Changing `visible` blurs the bar group (no separate off switch).
+- **`GlassNavigationBar` & `GlassActionBar`** (`glassnavigationbar.md`, `GlassNavigationBarDemo.kt`):
+  - `GlassNavigationBar` takes `items: List<GlassNavigationItem>`, `selectedIndex`, `onSelect`, `backdrop: Backdrop?` (cached `ImageVector` icons), optional `capsuleMaxWidth`; dynamic themes tint selection/indicator with `primary`.
+  - `GlassActionBar` (`#glassactionbar`): contextual bottom action capsule (`items`, `onAction`, `backdrop`, `enterDelayMillis = 100L` when replacing an exiting nav bar).
+  - `backdrop = null` disables sampling; `material = null` does not. Changing `visible` blurs the bar group (no separate off switch). Bottom gap derives from screen corner radius (`(R × 0.38).coerceIn(12.dp, 28.dp)`, fallback `21.dp`).
 - **`GlassNavigationRail`** (`glassnavigationrail.md`, `GlassNavigationRailDemo.kt`):
-  - Uses `rememberGlassNavigationRailState(initialExpanded = true)` (`expanded`, `progress`).
+  - Uses `rememberGlassNavigationRailState(initialExpanded = true)` (`expanded`, `progress`). `MinTopInset = 8.dp`; `defaultWindowInsetsPadding = true` respects parent `windowInsetsPadding`.
   - Full-space overlay morphing into a top capsule — coordinate clearance & `centerObstructionStart` from `progress`.
 - **`GlassTabRow` / `GlassScrollableTabRow` / `GlassSegmentedTabRow`** (`glasstabrow.md`, `GlassTabRowDemo.kt`):
   - All three take **`selectedIndex` / `onSelect`** (ordinary `TabRow` takes `selectedTabIndex` / `onTabSelected`).
@@ -55,7 +56,7 @@ Guide: `docs/guide/glass.md` · Packages: `.glass`, `.blur`, `.material`.
   - Header reserves space whenever any of `title`, `startAction`, `endAction` is non-null (even `title = ""`).
 - **`GlassCard`** (`glasscard.md`, `GlassCardDemo.kt`):
   - For grouping inside `GlassBottomSheet`/`GlassDialog`. Draws translucent fill over blur (auto-switches to opaque `surfaceContainer` in light/Monet sheet fallback); does not sample backdrop.
-- **`GlassDropdownPreference`** (`glassdropdownpreference.md`, `GlassDropdownPreferenceDemo.kt`): caller owns `selectedIndex`; component owns expansion.
+- **`GlassDropdownPreference`** (`glassdropdownpreference.md`, `GlassDropdownPreferenceDemo.kt`): supports `items` + `selectedIndex`, single `entry: DropdownEntry`, or grouped `entries: List<DropdownEntry>` (`collapseOnSelection`). Component owns expansion.
 
 ```kotlin
 GlassBottomSheet(
@@ -119,9 +120,9 @@ For low-level custom `GlassTransformPopup` + `GlassSecondaryPopup` choreography 
 
 ## Glass Search and Text Input
 
-- **`GlassSearchOverlay`** (`glasssearchoverlay.md`, `GlassSearchOverlayDemo.kt`): in-page search (not a route). Keep outside recorded scene through collapse.
-  - **Closed internal constraints** (why you should NOT use it blindly):
-    1. **No external query write-back**: owns internal `rememberTextFieldState()`, clears on `expanded` change, no `state` parameter or setter.
+- **`GlassSearchOverlay`** (`glasssearchoverlay.md`, `GlassSearchOverlayDemo.kt`): in-page search (not a route). Keep outside recorded scene through collapse (`ProgressiveBlurOverhang = 18.dp`).
+  - **Closed internal constraints** (check before adopting):
+    1. **Query state**: hoist `queryState: TextFieldState` to read/set text (`setTextAndPlaceCursorAtEnd`); still clears whenever `expanded` changes.
     2. **No `onSearch` callback**: hardcodes `ImeAction.Done` and hides keyboard.
     3. **Opaque `colors.surface` full-screen backdrop**: hides wallpaper/image background underneath.
   - **Alternatives**: ordinary `SearchBar` + `InputField(color = Color.Transparent)`, or custom `GlassTextField` / `BasicTextField` + `glassPanel`.
@@ -131,8 +132,9 @@ For low-level custom `GlassTransformPopup` + `GlassSecondaryPopup` choreography 
 
 - **Overlay adapters**: `glassDialogSurface` / `glassBottomSheetSurface` pair with `DialogMotion.Glass` / `SheetMotion.Glass` on `Overlay*` only (`Window*` lacks `surface` slots).
 - `glassSurface(backdrop, visuals)` returns `@Composable (Shape) -> Modifier` for cascading popup `surface` overloads.
-- **`Modifier.glassPanel` vs `Modifier.glass`**: `glassPanel` accepts `Backdrop?` + optional `fallback: Modifier?` (omitting `fallback` only clips); `glass` requires non-null `Backdrop` (`enabled = false` bypasses).
-- Both have deferred `stroke: () -> EdgeStroke?` overloads so `rememberTiltLightState` avoids recomposition.
+- **`Modifier.glassPanel` vs `Modifier.glass`**: `glassPanel` accepts `Backdrop?` + optional `fallback: Modifier?` (added inside the clip when backdrop effects are unavailable); `glass` requires non-null `Backdrop` (`enabled = false` bypasses).
+- `GlassPopup` / `GlassDropdownPopup` also accept `DropdownEntry` / `entries` and `onDismissFinished`; `GlassPopupItem(item: DropdownItem, onClick)` renders shared items.
+- Both `glass` and `glassPanel` have deferred `stroke: () -> EdgeStroke?` overloads so `rememberTiltLightState` avoids recomposition.
 
 ## Blur Controls and Fallback Matrix
 

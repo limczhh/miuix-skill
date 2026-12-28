@@ -7,7 +7,7 @@
 | **miuix-components**（组件路书） | 选组件、查真实 API、配模块依赖、修编译报错，以及处理相关问题 | [miuix-components/SKILL.md](./miuix-components/SKILL.md) |
 | **miuix-guidelines**（页面规范） | 规划页面布局、多页导航、滚动联动、使用习惯规范与界面检查 | [miuix-guidelines/SKILL.md](./miuix-guidelines/SKILL.md) |
 
-> 当前仅深度覆盖 **Android**（含平板/折叠屏宽屏适配），面向 Miuix **`0.9.5-rc06`**（tag `v0.9.5-rc06` / commit `5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e`）；Desktop（`miuix-window`）/ iOS / JS / Wasm 不在本 Skill 覆盖范围。`miuix-components` 是**组件路书**（指路到上游 demo/example/源码 + 防坑）；`miuix-guidelines` 是本 Skill 的**设计规范**（规则大头源于上游 `example`/`docs`，其余为贴近小米原生观感做的 Skill 选择）。旧项目升级对照 [RC06 迁移指南](./miuix-components/references/rc06-migration.md)。
+> 当前仅深度覆盖 **Android**（含平板/折叠屏宽屏适配），面向 Miuix **`0.9.5-rc07`**（tag `v0.9.5-rc07` / commit `b461048b56b03983076a7c86d242410c8a1d3553`）；Desktop（`miuix-window`）/ iOS / JS / Wasm 不在本 Skill 覆盖范围。`miuix-components` 是**组件路书**（指路到上游 demo/example/源码 + 防坑）；`miuix-guidelines` 是本 Skill 的**设计规范**（规则大头源于上游 `example`/`docs`，其余为贴近小米原生观感做的 Skill 选择）。旧项目升级对照 [RC07 迁移指南](./miuix-components/references/rc07-migration.md)。
 
 ## 写在前面
 
@@ -83,8 +83,8 @@ cp -R ~/.codex/skill-sources/miuix-skill/miuix-components ~/.codex/skill-sources
   >
   > 帮我检查这个页面接入 Glass 效果后为什么不模糊，怎么保证不支持的设备上正常降级。
 - **迁移老版本代码**：
-  > 这个项目之前用的是旧版 Miuix，帮我升级到 `0.9.5-rc06` 并替换掉过时的图标和弹层用法。
+  > 这个项目之前用的是旧版 Miuix，帮我升级到 `0.9.5-rc07` 并替换掉过时的图标和弹层用法。
 
 ---
 
-上游组件库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（[当前文档基线](https://github.com/compose-miuix-ui/miuix/tree/5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e/docs)）
+上游组件库：[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（[当前文档基线](https://github.com/compose-miuix-ui/miuix/tree/b461048b56b03983076a7c86d242410c8a1d3553/docs)）

@@ -1,13 +1,13 @@
 # Setup, Theme, Host, and Color Lookup
 
-Guidebook for Android dependencies, SDK constraints, `MiuixTheme`, `Scaffold`, and semantic color lookup (`0.9.5-rc06`).
+Guidebook for Android dependencies, SDK constraints, `MiuixTheme`, `Scaffold`, and semantic color lookup (`0.9.5-rc07`).
 Inspect `docs/guide/theme.md`, `docs/guide/colors.md`, and `miuix-ui/.../theme/Colors.kt` for full token values.
 
 Contents: [dependencies & SDK](#dependencies-and-platform-constraints) · [theme & indication](#theme-controller-and-indication) · [typography](#typography-miuixthemetextstyles) · [Scaffold host](#scaffold-host) · [Preview](#android-studio-preview) · [color rules](#color-semantics-and-visual-lookup) · [visual lookup](#visual-to-semantic-lookup) · [color traps](#component-color-traps) · [core roles](#core-color-roles)
 
 ## Dependencies and Platform Constraints
 
-Upstream `0.9.5-rc06` versions: Kotlin `2.5.0`, CMP `1.13.0`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.3`, JDK 21.
+Upstream `0.9.5-rc07` versions: Kotlin `2.5.0`, CMP `1.13.0`, kotlinx-serialization `1.13.0`, navigation-event `1.2.0`, AGP `9.5.3`, Gradle `9.9.4`, JDK 21.
 Ensure `google()` and `mavenCentral()` are enabled under `dependencyResolutionManagement { repositories { ... } }` in `settings.gradle.kts`.
 
 **Pure Android (`-android` artifacts, recommended default):**
@@ -29,17 +29,17 @@ android {
 }
 
 dependencies {
-    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc06") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06") // optional variable Symbols
-    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc06") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06") // optional
-    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc06") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc07")
+    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc07") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc07") // optional variable Symbols
+    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc07") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc07") // optional
+    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc07") // optional
     // miuix-blur-android declares minSdk 33 (also transitive in miuix-glass-android).
 }
 ```
 
-- **Existing KMP projects targeting Android**: use unsuffixed coordinates (e.g. `miuix-ui:0.9.5-rc06`) in `commonMain`. Desktop/iOS/JS/Wasm are out of scope.
+- **Existing KMP projects targeting Android**: use unsuffixed coordinates (e.g. `miuix-ui:0.9.5-rc07`) in `commonMain`. Desktop/iOS/JS/Wasm are out of scope.
 - **AAR `compileSdk` trap**: checked AARs declare `minCompileSdk=37`, `minCompileMinorSdk=2`. AGP 8.x lacks the `release(37) { minorApiLevel = 2 }` DSL — upgrade AGP or verify compatibility.
 - **`miuix-nav-android` JVM target trap**: set `compileOptions` / Kotlin `jvmTarget` to **21** (Java 17 fails with `INLINE_FROM_HIGHER_PLATFORM`).
 - **API 24 vs 33 (`miuix-blur`/`miuix-glass`)**: `minSdk < 33` apps using `miuix-glass` must add `<uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />` in `AndroidManifest.xml` and keep [fallbacks](glass-and-blur.md#blur-controls-and-fallback-matrix).

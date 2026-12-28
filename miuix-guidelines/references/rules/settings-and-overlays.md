@@ -43,7 +43,7 @@ Contents: [hierarchy & toggles](#settings-hierarchy-and-dependent-controls) · [
 ## Dialogs and Actions
 
 - Horizontal two-action rows: **Cancel then Confirm**, equal weights (`Modifier.weight(1f)`).
-- Gaps: **`20.dp`** ordinary dialogs (`DialogSection.kt:162`), **`12.dp`** `GlassDialogButton` rows (`GlassDialogDemo.kt:74`).
+- Gaps: **`20.dp`** ordinary dialogs (`DialogSection.kt:205`), **`12.dp`** `GlassDialogButton` rows (`GlassDialogDemo.kt:71`).
 - Single-input dialog gap before actions: **`16.dp`** (`OverlayDialogDemo.kt:40`); two-field padding editor: **`12.dp`** / **`24.dp`** (Skill 选择).
 - Bound long text/lists to usable window/IME height; prevent duplicate submits; remote suggestions must not overwrite manual input.
 - State affected scope before destructive reset/clear; update visible state only after completion.
