@@ -60,14 +60,14 @@ Separate conformance status (`satisfied` / `justified exception` / `unresolved`)
 ## Grouped Content Cards
 
 - Labeled semantic group: `SmallTitle` **outside and immediately before** `Card` (no duplicate gap spacer).
-- Grouped `Card` external padding: **`12.dp`** horizontal and **`12.dp`** bottom — assign once (`MainPage.kt:210`, `CardDemo.kt:45,66`).
+- Grouped `Card` external padding: **`12.dp`** horizontal and **`12.dp`** bottom — assign once (`MainPage.kt` `Card`, `CardDemo.kt`).
 - Keep `insideMargin` separate from the `12.dp` gutter.
 - Fixed small groups share one `Card`; dynamic collections use keyed lazy items/cards. Nested Cards need genuine containment distinction.
 
 ## Icons, Images, and Tags
 
 - Use Miuix icons; secondary-page Back uses localized `contentDescription` and existing navigator.
-- Standalone glyph actions use `IconButton`; top-bar icons: **`24.dp`** ordinary / **`28.dp`** Glass (`MainPage.kt:283,295`).
+- Standalone glyph actions use `IconButton`; top-bar icons: **`24.dp`** ordinary / **`28.dp`** Glass (`MainPage.kt` `Icon`).
 - Provider/app rows: **`40.dp`** icon boxes with **`8.dp`** rounded thumbnails and placeholders (Skill 选择).
 - Compact tags: **`10.dp`** H / **`6.dp`** V padding, optional **`16.dp`** icon, **`4.dp`** gap, press feedback only if interactive (Skill 选择).
 

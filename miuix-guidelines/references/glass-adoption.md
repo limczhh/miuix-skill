@@ -50,7 +50,7 @@ shell or page root
 
 ## Top-Bar Linkage and Overlay Adapters
 
-- **Header child material sync (`GlassTabRow` / pills in `bottomContent`)**: match `GlassTopAppBar`'s overlap threshold (`listState.canScrollBackward || (scrollBehavior?.state?.overscrollOffset ?: 0f) < -1f`; `GlassTopAppBar.kt:300,389`).
+- **Header child material sync (`GlassTabRow` / pills in `bottomContent`)**: match `GlassTopAppBar`'s overlap threshold (`listState.canScrollBackward || (scrollBehavior?.state?.overscrollOffset ?: 0f) < -1f`; `GlassTopAppBar.kt` `contentScrolled`).
   Animate via `GlassMotion.topBarButtonFloat()` to drive child `surfaceAlpha`.
 - **Host-preserving Overlay migration** (keep composed until `onDismissFinished`; see `miuix-components/references/overlays-and-windows.md`):
 

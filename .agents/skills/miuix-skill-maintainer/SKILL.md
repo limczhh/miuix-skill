@@ -20,8 +20,8 @@ description: "Maintainer meta-skill for updating the `miuix-skill` repository wh
   - `miuix-components/references/setup-and-theme.md`（依赖坐标与 SDK/JDK 约束）
   - `miuix-components/references/source-verification.md`（版本与 commit SHA）
 - **工具与 CI**：
-  - `scripts/check_upstream_update.py`：本地只读对照脚本，输出新旧 tag 差异与失效引用。
-  - `.github/workflows/check.yml`：校验全部 Markdown 链接/锚点、两个产品 `SKILL.md` 的 YAML frontmatter、版本号与 SHA 一致性。
+  - `scripts/check_upstream_update.py`：本地只读对照脚本，输出新旧 tag 差异与失效引用（支持 `--base` 对比任意版本）。
+  - `.github/workflows/check.yml`：校验全部 Markdown 链接/锚点、两个产品 `SKILL.md` 的 YAML frontmatter、以及全仓库现行文档（迁移文件除外）中的 Miuix 版本号与 40 位 SHA 一致性。
   - `.github/workflows/release.yml`：按 tag 打包发布 zip 并创建 draft release。
 
 ## 2. 上游发版适配流程
@@ -32,10 +32,10 @@ description: "Maintainer meta-skill for updating the `miuix-skill` repository wh
    ```powershell
    python scripts/check_upstream_update.py <new-tag> --output update-report.md
    ```
-   判据：拿到 5 段清单（`docs/demo` 增删改名、`example/shared` 变更、Skill 中失效引用路径、`docs/components` 增删改名、9 个 `miuix-*` 模块 `.kt` 变更统计）。
+   判据：拿到 10 段清单（`docs/demo` 增删改名、`example/shared` 变更、Skill 中失效引用路径、`docs/components` 增删改名、9 个 `miuix-*` 模块 `.kt` 变更统计、`miuix-icons-symbol` 增删改名与总数、`docs/guide/` 变更、构建/依赖/SDK 变化、公开 API 与默认值 diff 摘要、`miuix-guidelines` 中易腐 `.kt:<line>` 残留）。
 
 ### Step B：按清单更新 `miuix-components`（组件路书）
-- 更新受影响的 `docs/demo/` 路由、`references/catalog.md`、M3 误用速查表、import 索引、图标名清单与迁移摘要（`references/rc06-migration.md` 或对应版本迁移文件）。
+- 更新受影响的 `docs/demo/` 路由、`references/catalog.md`、M3 误用速查表、import 索引、图标名清单与迁移摘要（`references/<version>-migration.md`）。
 - **逐条核实**：所有新写法与路径必须对照**新 tag** 取证：
   ```powershell
   git -C D:\AndroidProjects\miuix-main ls-tree -r --name-only <new-tag> docs/demo/ example/shared/
@@ -45,7 +45,7 @@ description: "Maintainer meta-skill for updating the `miuix-skill` repository wh
 
 ### Step C：复查 `miuix-guidelines`（设计规范）
 - 抽出强制规则与具体数值（`dp`、`alpha`、时长、断点等），对照新 tag 的 `example/shared`、`docs/`、`docs/demo`、源码默认值分三类处理：
-  1. **a 类（上游实证）**：保留强制口吻，补简短来源路径（如 `MainPage.kt:214`）。
+  1. **a 类（上游实证）**：保留强制口吻，补简短来源文件名与符号名（如 `MainPage.kt` `Card`、`FloatingNavigationBarDefaults.ItemSpacing`），避免易腐硬编码行号。
   2. **b 类（上游无据，Skill 为原生观感所做选择）**：保留规则，标注 `(Skill 选择)`。
   3. **c 类（与上游矛盾）**：修正为上游一致；若认为现写法更贴近小米原生观感，按 b 类保留并**上报作者拍板**。
 - 涉及小米原生观感的判断不要臆测，统一列给作者确认。
