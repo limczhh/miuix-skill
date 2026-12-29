@@ -1,9 +1,9 @@
 ---
-name: miuix-guidelines
-description: "Use when designing, composing, reviewing, refactoring, or auditing Miuix Android pages and app shells (including tablets/foldables): screen ownership, visual hierarchy, `SmallTitle` + `Card` (`12.dp`/`16.dp`) spacing, status-bar/insets handling, compact/wide adaptive navigation, `HorizontalPager` + `SelectionCoordinator`, `NavDisplay` route boundaries, settings/dependent controls/drafts/overlays, UI state/error/Snackbar, and scroll/refresh/overscroll coordination (including '普通页面', '设置页', '页面太乱', '状态栏延伸', '加底部悬浮导航', '代码规范检查'). Leave exact symbol/import/API lookups and `0.9.5-rc07` contracts to `miuix-components`."
+name: miuix-xiaomi-style
+description: "Unofficial Xiaomi system-app style preferences for designing, composing, reviewing, refactoring, or auditing Miuix Android pages and app shells (including tablets/foldables): screen ownership, visual hierarchy, `SmallTitle` + `Card` (`12.dp` rhythm), status-bar/insets handling, compact/wide adaptive navigation, `HorizontalPager` + `SelectionCoordinator`, `NavDisplay` route boundaries, settings/dependent controls/drafts/overlays, UI state/error/Snackbar, and scroll/refresh/overscroll coordination (including '普通页面', '设置页', '页面太乱', '状态栏延伸', '加底部悬浮导航', '代码规范检查'). Not an official Miuix or Xiaomi mandate. Leave exact symbol/import/API lookups and `0.9.5-rc07` contracts to `miuix-components`."
 ---
 
-# Miuix UI Guidelines
+# Miuix Xiaomi Style
 
 Android only (phones, tablets, foldables). `user requirements` always outrank this profile.
 Design spec aimed at Xiaomi native-app feel: most rules derive from upstream `example`/`docs`; items marked `(Skill 选择)` are this Skill's own choices, not Miuix library mandates.
@@ -23,7 +23,7 @@ Design spec aimed at Xiaomi native-app feel: most rules derive from upstream `ex
 ## Top 5 Layout Invariants
 
 - **1 scroll owner + 1 `MiuixScrollBehavior`** per page; never attach `nestedScrollConnection` on both `PullToRefresh` and its list.
-- **`SmallTitle` sits outside and before `Card`**; grouped `Card` external gutter is `12.dp` horizontal / `12.dp` bottom, set once.
+- **`SmallTitle` sits outside and before `Card`**; keep **`12.dp`** horizontal gutter and **`12.dp`** group gap (card bottom padding or `12.dp` `Spacer`, once).
 - **Top bar background covers the status bar**; combine/consume safe `PaddingValues` once at the primary scroll boundary.
 - **Bottom / floating nav switches peer pager pages** (`HorizontalPager`), never pushes to `NavDisplay`.
 - **Keep popups composed with `show: Boolean`** — never wrap `Overlay*`/`Window*`/`Glass*` popups in `if (show)`.

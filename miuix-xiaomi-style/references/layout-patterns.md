@@ -34,6 +34,7 @@ Scaffold(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentPadding = paddingValues,
     ) {
+        item { Spacer(Modifier.height(4.dp)) } // 4.dp top spacer (Skill 选择)
         item { SmallTitle(text = "General") }
         item {
             Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {

@@ -5,23 +5,23 @@
 | Skill | 帮你解决什么问题 | 入口 |
 |---|---|---|
 | **miuix-components**（组件路书） | 选组件、查真实 API、配模块依赖、修编译报错，以及处理相关问题 | [miuix-components/SKILL.md](./miuix-components/SKILL.md) |
-| **miuix-guidelines**（页面规范） | 规划页面布局、多页导航、滚动联动、使用习惯规范与界面检查 | [miuix-guidelines/SKILL.md](./miuix-guidelines/SKILL.md) |
+| **miuix-xiaomi-style**（小米风格偏好） | 规划页面布局、多页导航、滚动联动、小米原生观感偏好与界面检查（非官方） | [miuix-xiaomi-style/SKILL.md](./miuix-xiaomi-style/SKILL.md) |
 
-> 当前仅深度覆盖 **Android**（含平板/折叠屏宽屏适配），面向 Miuix **`0.9.5-rc07`**（tag `v0.9.5-rc07` / commit `b461048b56b03983076a7c86d242410c8a1d3553`）；Desktop（`miuix-window`）/ iOS / JS / Wasm 不在本 Skill 覆盖范围。`miuix-components` 是**组件路书**（指路到上游 demo/example/源码 + 防坑）；`miuix-guidelines` 是本 Skill 的**设计规范**（规则大头源于上游 `example`/`docs`，其余为贴近小米原生观感做的 Skill 选择）。旧项目升级对照 [RC07 迁移指南](./miuix-components/references/rc07-migration.md)。
+> 当前仅深度覆盖 **Android**（含平板/折叠屏宽屏适配），面向 Miuix **`0.9.5-rc07`**（tag `v0.9.5-rc07` / commit `b461048b56b03983076a7c86d242410c8a1d3553`）；Desktop（`miuix-window`）/ iOS / JS / Wasm 不在本 Skill 覆盖范围。`miuix-components` 是**组件路书**（指路到上游 demo/example/源码 + 防坑）；`miuix-xiaomi-style` 是本仓库的**非官方小米风格偏好**（规则大头源于上游 `example`/`docs`，其余为贴近小米原生观感做的 Skill 选择）。旧项目升级对照 [RC07 迁移指南](./miuix-components/references/rc07-migration.md)。
 
 ## 写在前面
 
 - [Miuix](https://github.com/compose-miuix-ui/miuix) 是社区开源的 Compose Multiplatform 组件库，提供 **Xiaomi HyperOS 设计风格** 与原生样式体验，**并不是小米官方开源的组件库**。
-- `miuix-guidelines` 是尽可能还原小米系统应用风格的设计指导，不是 Miuix 组件库规定的写法。如果和你的习惯或要求冲突，直接让 AI 按你的想法修改，不用被它框死。
+- `miuix-xiaomi-style` 是尽可能还原小米系统应用风格的**非官方**设计偏好，不是 Miuix 组件库或小米官方规定的写法。如果和你的习惯或要求冲突，直接让 AI 按你的想法修改，不用被它框死。
 
 ## 安装与更新
 
-安装后，AI 工具的 Skill 目录中应直接平铺 `miuix-components/` 和 `miuix-guidelines/`（不要多套一层父目录）：
+安装后，AI 工具的 Skill 目录中应直接平铺 `miuix-components/` 和 `miuix-xiaomi-style/`（不要多套一层父目录）：
 
 ```text
 <skill-root>/
 ├── miuix-components/SKILL.md
-└── miuix-guidelines/SKILL.md
+└── miuix-xiaomi-style/SKILL.md
 ```
 
 ### Codex 插件安装（推荐）
@@ -39,7 +39,7 @@ codex plugin marketplace upgrade miuix-skill
 
 ### 手动复制安装
 
-不支持插件命令时，将仓库中的 `miuix-components/` 和 `miuix-guidelines/` 复制到全局目录（`~/.codex/skills/`、`~/.claude/skills/` 等）或项目目录（`<project>/.codex/skills/`、`<project>/.claude/skills/`）。
+不支持插件命令时，将仓库中的 `miuix-components/` 和 `miuix-xiaomi-style/` 复制到全局目录（`~/.codex/skills/`、`~/.claude/skills/` 等）或项目目录（`<project>/.codex/skills/`、`<project>/.claude/skills/`）。
 
 <details>
 <summary>Windows (PowerShell) 与 macOS / Linux 复制命令</summary>
@@ -53,9 +53,9 @@ $skillRoot = "$env:USERPROFILE\.codex\skills"
 
 New-Item -ItemType Directory -Force -Path $sourceRoot | Out-Null
 git clone https://github.com/limczhh/miuix-skill.git $repoRoot
-New-Item -ItemType Directory -Force -Path "$skillRoot\miuix-components", "$skillRoot\miuix-guidelines" | Out-Null
+New-Item -ItemType Directory -Force -Path "$skillRoot\miuix-components", "$skillRoot\miuix-xiaomi-style" | Out-Null
 Copy-Item -Path "$repoRoot\miuix-components\*" -Destination "$skillRoot\miuix-components" -Recurse -Force
-Copy-Item -Path "$repoRoot\miuix-guidelines\*" -Destination "$skillRoot\miuix-guidelines" -Recurse -Force
+Copy-Item -Path "$repoRoot\miuix-xiaomi-style\*" -Destination "$skillRoot\miuix-xiaomi-style" -Recurse -Force
 ```
 
 **macOS / Linux：**
@@ -63,7 +63,7 @@ Copy-Item -Path "$repoRoot\miuix-guidelines\*" -Destination "$skillRoot\miuix-gu
 ```bash
 mkdir -p ~/.codex/skill-sources ~/.codex/skills
 git clone https://github.com/limczhh/miuix-skill.git ~/.codex/skill-sources/miuix-skill
-cp -R ~/.codex/skill-sources/miuix-skill/miuix-components ~/.codex/skill-sources/miuix-skill/miuix-guidelines ~/.codex/skills/
+cp -R ~/.codex/skill-sources/miuix-skill/miuix-components ~/.codex/skill-sources/miuix-skill/miuix-xiaomi-style ~/.codex/skills/
 ```
 
 更新时在源码目录执行 `git pull --ff-only` 后重新复制两个子目录即可。

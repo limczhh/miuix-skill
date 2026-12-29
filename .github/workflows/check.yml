@@ -80,7 +80,7 @@ jobs:
                           if slug not in anchors_by_file.get(resolved, set()):
                               errors.append(f"Broken anchor: {p.relative_to(root)}:{lineno} -> {target}{anchor}")
 
-          for skill_name in ("miuix-components", "miuix-guidelines"):
+          for skill_name in ("miuix-components", "miuix-xiaomi-style"):
               skill_md = root / skill_name / "SKILL.md"
               content = skill_md.read_text(encoding="utf-8")
               fm_match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", content, flags=re.DOTALL)
@@ -122,7 +122,7 @@ jobs:
               re.compile(r"\b(0\.9\.\d+(?:-(?:alpha|beta|rc)\d+)?)\b"),
           )
           scoped_files = [root / "README.md", root / ".codex-plugin" / "plugin.json"]
-          for sub in ("miuix-components", "miuix-guidelines"):
+          for sub in ("miuix-components", "miuix-xiaomi-style"):
               scoped_files.extend(
                   sorted(p for p in (root / sub).rglob("*.md") if not p.name.endswith("-migration.md"))
               )

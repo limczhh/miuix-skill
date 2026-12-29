@@ -1,13 +1,13 @@
 ---
 name: miuix-components
-description: "Use when implementing, migrating, debugging, or fixing compile errors in Miuix 0.9.5-rc07 Android Compose UI (including tablets/foldables): resolve `-android` modules, exact package imports (`top.yukonga.miuix.kmp.*`), `MiuixTheme` colors/textStyles, `Scaffold` & `Overlay*`/`Window*` hosts, Preference/Dropdown/Menu contracts, Blur/Glass/Squircle/`miuix-icons-symbol`/`miuix-nav` APIs, and Material 3 to Miuix parameter mismatches (e.g., `TextFieldState`, `Checkbox`, `ButtonDefaults`, `NavigationBarItem`). 适用场景：Miuix 组件选型、查 API/import、配依赖、修编译报错、Glass/Blur/图标/导航、RC07 迁移。Use `miuix-guidelines` for page layout rules, spacing metrics, and ownership."
+description: "Use when implementing, migrating, debugging, or fixing compile errors in Miuix 0.9.5-rc07 Android Compose UI (including tablets/foldables): resolve `-android` modules, exact package imports (`top.yukonga.miuix.kmp.*`), `MiuixTheme` colors/textStyles, `Scaffold` & `Overlay*`/`Window*` hosts, Preference/Dropdown/Menu contracts, Blur/Glass/Squircle/`miuix-icons-symbol`/`miuix-nav` APIs, and Material 3 to Miuix parameter mismatches (e.g., `TextFieldState`, `Checkbox`, `ButtonDefaults`, `NavigationBarItem`). 适用场景：Miuix 组件选型、查 API/import、配依赖、修编译报错、Glass/Blur/图标/导航、RC07 迁移。Use `miuix-xiaomi-style` for page layout rules, spacing metrics, and ownership."
 ---
 
 # Miuix Components
 
 - **Platform**: **Android only** (phones, tablets, foldables); Desktop (`miuix-window`), iOS, JS, and Wasm are out of scope.
-- **Pinned release**: **`0.9.5-rc07`**, tag `v0.9.5-rc07`, commit `b461048b56b03983076a7c86d242410c8a1d3553` (use `miuix-guidelines` for layout rules).
-- **Guidebook role**: Point to demo/source/gotchas, not an API manual. **Stop reading** once the matched demo/trap table answers the task; do not open `miuix-guidelines` or extra `references/` for compile fixes or single-API lookups.
+- **Pinned release**: **`0.9.5-rc07`**, tag `v0.9.5-rc07`, commit `b461048b56b03983076a7c86d242410c8a1d3553` (use `miuix-xiaomi-style` for layout rules).
+- **Guidebook role**: Point to demo/source/gotchas, not an API manual. **Stop reading** once the matched demo/trap table answers the task; do not open `miuix-xiaomi-style` or extra `references/` for compile fixes or single-API lookups.
 
 ## Direct Routes (Start Here)
 

@@ -1,6 +1,6 @@
 ---
 name: miuix-skill-maintainer
-description: "Maintainer meta-skill for updating the `miuix-skill` repository when upstream Miuix publishes a new release. 适用场景：适配新版 Miuix、更新 skill、上游发版、maintain/update miuix-skill、维护者同步 `miuix-components` 与 `miuix-guidelines`、准备发版。Not for end-user Android UI development."
+description: "Maintainer meta-skill for updating the `miuix-skill` repository when upstream Miuix publishes a new release. 适用场景：适配新版 Miuix、更新 skill、上游发版、maintain/update miuix-skill、维护者同步 `miuix-components` 与 `miuix-xiaomi-style`、准备发版。Not for end-user Android UI development."
 ---
 
 # Miuix Skill Maintainer
@@ -11,7 +11,7 @@ description: "Maintainer meta-skill for updating the `miuix-skill` repository wh
 
 - **两个产品 Skill 定位区别**（不要混写）：
   - `miuix-components/`：**组件路书**——指路到上游 `docs/demo/`、`example/`、`.kt` 源码 + 高频防坑，不复述上游完整 API 文档。
-  - `miuix-guidelines/`：**设计规范**——致力让应用贴近小米原生观感；规则大头源于上游 `example`/`docs`，其余标 `(Skill 选择)`，不伪装成上游规定。
+  - `miuix-xiaomi-style/`：**非官方小米风格偏好**——致力让应用贴近小米原生观感；规则大头源于上游 `example`/`docs`，其余标 `(Skill 选择)`，不伪装成上游规定。
 - **平台范围**：**Android only**（含平板/折叠屏）；Desktop（`miuix-window`）、iOS、JS、Wasm 已移除。
 - **版本与基线声明位置**（`check.yml` 强制校验一致性）：
   - `.codex-plugin/plugin.json`（`version` 与 `description`）
@@ -32,7 +32,7 @@ description: "Maintainer meta-skill for updating the `miuix-skill` repository wh
    ```powershell
    python scripts/check_upstream_update.py <new-tag> --output update-report.md
    ```
-   判据：拿到 10 段清单（`docs/demo` 增删改名、`example/shared` 变更、Skill 中失效引用路径、`docs/components` 增删改名、9 个 `miuix-*` 模块 `.kt` 变更统计、`miuix-icons-symbol` 增删改名与总数、`docs/guide/` 变更、构建/依赖/SDK 变化、公开 API 与默认值 diff 摘要、`miuix-guidelines` 中易腐 `.kt:<line>` 残留）。
+   判据：拿到 10 段清单（`docs/demo` 增删改名、`example/shared` 变更、Skill 中失效引用路径、`docs/components` 增删改名、9 个 `miuix-*` 模块 `.kt` 变更统计、`miuix-icons-symbol` 增删改名与总数、`docs/guide/` 变更、构建/依赖/SDK 变化、公开 API 与默认值 diff 摘要、`miuix-xiaomi-style` 中易腐 `.kt:<line>` 残留）。
 
 ### Step B：按清单更新 `miuix-components`（组件路书）
 - 更新受影响的 `docs/demo/` 路由、`references/catalog.md`、M3 误用速查表、import 索引、图标名清单与迁移摘要（`references/<version>-migration.md`）。
@@ -43,7 +43,7 @@ description: "Maintainer meta-skill for updating the `miuix-skill` repository wh
   ```
 - **不要看 `HEAD` 未发布 API**，**不要凭命名规律猜 demo 路径**；没有独立 demo 的组件显式标注替代指路。
 
-### Step C：复查 `miuix-guidelines`（设计规范）
+### Step C：复查 `miuix-xiaomi-style`（非官方小米风格偏好）
 - 抽出强制规则与具体数值（`dp`、`alpha`、时长、断点等），对照新 tag 的 `example/shared`、`docs/`、`docs/demo`、源码默认值分三类处理：
   1. **a 类（上游实证）**：保留强制口吻，补简短来源文件名与符号名（如 `MainPage.kt` `Card`、`FloatingNavigationBarDefaults.ItemSpacing`），避免易腐硬编码行号。
   2. **b 类（上游无据，Skill 为原生观感所做选择）**：保留规则，标注 `(Skill 选择)`。
@@ -68,7 +68,7 @@ description: "Maintainer meta-skill for updating the `miuix-skill` repository wh
 ## 3. 维护红线
 
 - **不脱离上游源码**：未核实的签名、默认值、demo 路径一律不写。
-- **守住双 Skill 边界**：`miuix-components` 只指路与防坑，不复述上游文档；`miuix-guidelines` 标清来源，不伪装上游规定。
+- **守住双 Skill 边界**：`miuix-components` 只指路与防坑，不复述上游文档；`miuix-xiaomi-style` 标清来源，不伪装上游规定。
 - **控制体积与可读性**：总字数只减不增（来源标注允许微增）；保持正文长行拆分与入口停读规则不被破坏。
 - **Android scope 不回退**：不要把 Desktop（`miuix-window`）/ iOS / JS / Wasm 指导加回来。
 - **不擅自对外操作**：未经作者批准，不 `git push`、不打 tag、不建 release、不回复 issue。

@@ -12,7 +12,7 @@
   ],
   "skills": [
     "./miuix-components",
-    "./miuix-guidelines"
+    "./miuix-xiaomi-style"
   ],
   "interface": {
     "displayName": "Miuix Skills",

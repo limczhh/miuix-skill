@@ -71,7 +71,7 @@ jobs:
             .agents \
             .codex-plugin \
             miuix-components \
-            miuix-guidelines
+            miuix-xiaomi-style
 
           unzip -t "$archive"
           echo "RELEASE_ARCHIVE=$archive" >> "$GITHUB_ENV"

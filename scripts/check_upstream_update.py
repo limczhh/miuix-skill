@@ -143,7 +143,7 @@ def check_skill_paths(target_files: set[str]) -> list[tuple[str, int, str]]:
 
     md_files = sorted(
         p
-        for sub in ("miuix-components", "miuix-guidelines")
+        for sub in ("miuix-components", "miuix-xiaomi-style")
         for p in (SKILL_ROOT / sub).rglob("*.md")
     )
     for md in md_files:
@@ -296,12 +296,12 @@ def summarize_public_api_highlights(repo: pathlib.Path, base: str, target: str) 
 def check_brittle_line_citations() -> list[str]:
     pat = re.compile(r"`[^`]*\.kt:\d+(?:[-,]\d+)*`")
     hits: list[str] = []
-    for md in sorted((SKILL_ROOT / "miuix-guidelines").rglob("*.md")):
+    for md in sorted((SKILL_ROOT / "miuix-xiaomi-style").rglob("*.md")):
         rel = str(md.relative_to(SKILL_ROOT)).replace("\\", "/")
         for lineno, line in enumerate(md.read_text(encoding="utf-8").splitlines(), start=1):
             for m in pat.finditer(line):
                 hits.append(f"| `{rel}` | {lineno} | {m.group(0)} |")
-    lines = ["## 10. Brittle `.kt:<line>` Citations in `miuix-guidelines/`", ""]
+    lines = ["## 10. Brittle `.kt:<line>` Citations in `miuix-xiaomi-style/`", ""]
     if not hits:
         lines.append("_None found._")
     else:

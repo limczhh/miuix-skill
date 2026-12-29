@@ -50,7 +50,7 @@ Follow [App shell & navigation](../app-shell-and-navigation.md) before page deta
 
 ## Tabs and Pagers
 
-- Put page tabs in the top bar bottom slot or fixed header boundary (`12.dp` horizontal gutter, `12.dp` bottom gap) (Skill 选择).
+- Put page tabs / `bottomContent` in the top bar bottom slot or fixed header boundary (`12.dp` horizontal gutter; add **`8.dp` bottom padding** when the child has no extra bottom margin — combines with the page content's `4.dp` top `Spacer` for a `12.dp` visual gap; do not double up) (Skill 选择; upstream `GlassPage.kt` uses `12.dp`).
 - Use transparent unselected fill inside blurred bars. Keep per-tab scroll/filter state independent.
 - **Peer-page switch motion**: **2 pages -> `EaseInOut` (`~300 ms`)**; **3+ pages -> direct switch** via one shared coordinator (Skill 选择; `AppContent.kt` uses `springAnimateToPage`).
 - **Intent lock**: synchronously set `selectedIndex` + `isNavigating = true` during programmatic snap.
@@ -62,6 +62,7 @@ Follow [App shell & navigation](../app-shell-and-navigation.md) before page deta
 
 - Combine host, page, and system-safe padding in **1 shared helper**: take `max` of overlapping edges, add non-overlapping slots + extras.
 - **Consume once** at the primary scroll/content boundary (`12.dp` bottom room for standalone scroll pages; `pageContentPadding` in `PullToRefreshPage.kt`, `NavigateTestPage.kt`).
+- Add a **`4.dp` top `Spacer`** at the start of every page's content area (pairs with the `8.dp` top-bar `bottomContent` gap to equal `12.dp`) (Skill 选择).
 - Do not hardcode status/navigation bar heights; test cutouts, caption bars, and IME avoidance.
 - **Status-bar background ownership**: bar background **MUST** extend behind status bar; title/controls stay inside safe top insets.
 - Check status-bar icon contrast across expanded, collapsed, rebound, and effects-off states.

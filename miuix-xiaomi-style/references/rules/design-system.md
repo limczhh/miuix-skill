@@ -60,7 +60,7 @@ Separate conformance status (`satisfied` / `justified exception` / `unresolved`)
 ## Grouped Content Cards
 
 - Labeled semantic group: `SmallTitle` **outside and immediately before** `Card` (no duplicate gap spacer).
-- Grouped `Card` external padding: **`12.dp`** horizontal and **`12.dp`** bottom — assign once (`MainPage.kt` `Card`, `CardDemo.kt`).
+- Keep visual spacing between groups consistently **`12.dp`** — assign once via `Card` `12.dp` bottom padding **or** `0.dp` + a `12.dp` `Spacer` (never both); horizontal gutter is **`12.dp`** (`MainPage.kt` `Card`, `CardDemo.kt`).
 - Keep `insideMargin` separate from the `12.dp` gutter.
 - Fixed small groups share one `Card`; dynamic collections use keyed lazy items/cards. Nested Cards need genuine containment distinction.
 
