@@ -111,8 +111,37 @@ jobs:
           sha_re = re.compile(r"\b([0-9a-f]{40})\b")
           readme_shas = set(sha_re.findall((root / "README.md").read_text(encoding="utf-8")))
           skill_shas = set(sha_re.findall((root / "miuix-components" / "SKILL.md").read_text(encoding="utf-8")))
-          if not readme_shas or readme_shas != skill_shas:
+          if not readme_shas or readme_shas != skill_shas or len(readme_shas) != 1:
               errors.append(f"Pinned commit SHA mismatch: README={sorted(readme_shas)} SKILL={sorted(skill_shas)}")
+          pinned_sha = next(iter(readme_shas)) if len(readme_shas) == 1 else None
+
+          miuix_ver_patterns = (
+              re.compile(r"top\.yukonga\.miuix\.kmp:[^:\s\"`]+:(\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\d+)?)"),
+              re.compile(r"\bmiuix-[a-z-]+:(\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\d+)?)"),
+              re.compile(r"\btag `v(\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\d+)?)`"),
+              re.compile(r"\b(0\.9\.\d+(?:-(?:alpha|beta|rc)\d+)?)\b"),
+          )
+          scoped_files = [root / "README.md", root / ".codex-plugin" / "plugin.json"]
+          for sub in ("miuix-components", "miuix-guidelines"):
+              scoped_files.extend(
+                  sorted(p for p in (root / sub).rglob("*.md") if not p.name.endswith("-migration.md"))
+              )
+          for sf in scoped_files:
+              rel = sf.relative_to(root)
+              text = sf.read_text(encoding="utf-8")
+              for lineno, line in enumerate(text.splitlines(), start=1):
+                  if "-migration.md)" in line and "→" in line:
+                      continue
+                  for pat in miuix_ver_patterns:
+                      for m in pat.finditer(line):
+                          found_ver = m.group(1)
+                          if found_ver != version:
+                              errors.append(f"Stale Miuix version in {rel}:{lineno}: found '{found_ver}', expected '{version}'")
+                  if pinned_sha:
+                      for m in sha_re.finditer(line):
+                          found_sha = m.group(1)
+                          if found_sha != pinned_sha:
+                              errors.append(f"Stale commit SHA in {rel}:{lineno}: found '{found_sha}', expected '{pinned_sha}'")
 
           print(f"Checked {len(md_files)} markdown files, pinned version={version}, sha={sorted(readme_shas)}")
           if errors:
