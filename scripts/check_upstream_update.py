@@ -195,12 +195,133 @@ def summarize_source_modules(rows: list[tuple[str, str, str | None]]) -> list[st
     return lines
 
 
-def generate_report(target_ref: str, miuix_dir: pathlib.Path) -> str:
+def summarize_icons(repo: pathlib.Path, base: str, target: str) -> list[str]:
+    prefix = "miuix-icons-symbol/src/commonMain/kotlin/top/yukonga/miuix/kmp/icon/symbol/"
+    base_count = len([l for l in run_git(repo, "ls-tree", "-r", "--name-only", base, "--", prefix).splitlines() if l.endswith(".kt")])
+    target_count = len([l for l in run_git(repo, "ls-tree", "-r", "--name-only", target, "--", prefix).splitlines() if l.endswith(".kt")])
+    rows = parse_name_status(run_git(repo, "diff", "--name-status", "-M", base, target, "--", prefix))
+    added = sum(1 for r in rows if r[0].startswith("A"))
+    deleted = [r[1].removeprefix(prefix).removesuffix(".kt") for r in rows if r[0].startswith("D")]
+    renamed = [
+        (r[1].removeprefix(prefix).removesuffix(".kt"), (r[2] or "").removeprefix(prefix).removesuffix(".kt"))
+        for r in rows
+        if r[0].startswith("R")
+    ]
+    modified = [r[1].removeprefix(prefix).removesuffix(".kt") for r in rows if r[0].startswith("M")]
+    lines = ["## 6. `miuix-icons-symbol` Summary & Breaking Changes", ""]
+    if not rows:
+        lines.append(f"_No symbol changes (total: {target_count})._")
+        lines.append("")
+        return lines
+    lines.append(f"- **Total symbols**: `{base_count}` → `{target_count}` (added `{added}`, deleted `{len(deleted)}`, renamed `{len(renamed)}`, modified `{len(modified)}`)")
+    if deleted:
+        lines.append(f"- **Deleted**: {', '.join(f'`{n}`' for n in sorted(deleted))}")
+    if renamed:
+        lines.append(f"- **Renamed**: {', '.join(f'`{old}` → `{new}`' for old, new in sorted(renamed))}")
+    if modified:
+        lines.append(f"- **Modified**: {', '.join(f'`{n}`' for n in sorted(modified))}")
+    lines.append("")
+    return lines
+
+
+def summarize_build_changes(repo: pathlib.Path, base: str, target: str) -> list[str]:
+    targets = (
+        "gradle/libs.versions.toml",
+        "gradle/wrapper/gradle-wrapper.properties",
+        "build-logic/src/main/kotlin/BuildConfig.kt",
+    )
+    build_diff = run_git(repo, "diff", "-U0", base, target, "--", *targets)
+    mod_builds = parse_name_status(run_git(repo, "diff", "--name-status", "-M", base, target, "--", "miuix-*/build.gradle.kts"))
+    lines = ["## 8. Build, Toolchain & SDK Changes", ""]
+    if not build_diff.strip() and not mod_builds:
+        lines.append("_No build/toolchain/SDK changes._")
+        lines.append("")
+        return lines
+    if build_diff.strip():
+        lines.append("```diff")
+        kept = [l for l in build_diff.splitlines() if l.startswith(("diff --git", "+", "-")) and not l.startswith(("+++", "---"))]
+        lines.extend(kept[:60])
+        if len(kept) > 60:
+            lines.append(f"... ({len(kept) - 60} more lines)")
+        lines.append("```")
+        lines.append("")
+    if mod_builds:
+        lines.append("Changed module build scripts: " + ", ".join(f"`{p}`" for _, p, _ in mod_builds))
+        lines.append("")
+    return lines
+
+
+def summarize_public_api_highlights(repo: pathlib.Path, base: str, target: str) -> list[str]:
+    sig_re = re.compile(
+        r"^([+-])"
+        r"(?:fun |class |interface |object |typealias |"
+        r"    (?:val|var) [A-Z]\w*|"
+        r"    [a-z]\w*: [A-Z])"
+    )
+    lines = ["## 9. Public API & Defaults Diff Highlights (`commonMain`)", ""]
+    any_hit = False
+    for mod in MODULES:
+        if mod == "miuix-icons-symbol":
+            continue
+        diff = run_git(repo, "diff", "-U0", base, target, "--", f"{mod}/src/commonMain/kotlin/")
+        if not diff.strip():
+            continue
+        hits: list[str] = []
+        current_file = ""
+        for line in diff.splitlines():
+            if line.startswith("diff --git "):
+                parts = line.split(" b/", 1)
+                current_file = parts[1].rsplit("/", 1)[-1] if len(parts) == 2 else ""
+                continue
+            if line.startswith(("+++", "---")):
+                continue
+            if sig_re.match(line) and "private " not in line and "internal " not in line:
+                hits.append(f"{current_file}: {line[:120]}")
+        if hits:
+            any_hit = True
+            lines.append(f"### `{mod}`")
+            lines.append("")
+            lines.append("```diff")
+            lines.extend(hits[:35])
+            if len(hits) > 35:
+                lines.append(f"... ({len(hits) - 35} more lines)")
+            lines.append("```")
+            lines.append("")
+    if not any_hit:
+        lines.append("_No top-level API or constant signature highlights._")
+        lines.append("")
+    return lines
+
+
+def check_brittle_line_citations() -> list[str]:
+    pat = re.compile(r"`[^`]*\.kt:\d+(?:[-,]\d+)*`")
+    hits: list[str] = []
+    for md in sorted((SKILL_ROOT / "miuix-guidelines").rglob("*.md")):
+        rel = str(md.relative_to(SKILL_ROOT)).replace("\\", "/")
+        for lineno, line in enumerate(md.read_text(encoding="utf-8").splitlines(), start=1):
+            for m in pat.finditer(line):
+                hits.append(f"| `{rel}` | {lineno} | {m.group(0)} |")
+    lines = ["## 10. Brittle `.kt:<line>` Citations in `miuix-guidelines/`", ""]
+    if not hits:
+        lines.append("_None found._")
+    else:
+        lines.append("| Skill File | Line | Citation |")
+        lines.append("|---|---:|---|")
+        lines.extend(hits)
+    lines.append("")
+    return lines
+
+
+def generate_report(target_ref: str, miuix_dir: pathlib.Path, base_ref: str | None = None) -> str:
     if not (miuix_dir / ".git").exists():
         raise SystemExit(f"ERROR: not a git repository: {miuix_dir}")
 
-    base_ver, base_sha = read_pinned_baseline()
-    resolved_base = resolve_local_ref(miuix_dir, base_sha)
+    if base_ref:
+        base_ver = base_ref
+        resolved_base = resolve_local_ref(miuix_dir, base_ref)
+    else:
+        base_ver, base_sha = read_pinned_baseline()
+        resolved_base = resolve_local_ref(miuix_dir, base_sha)
     resolved_target = resolve_local_ref(miuix_dir, target_ref)
 
     out: list[str] = [
@@ -256,6 +377,15 @@ def generate_report(target_ref: str, miuix_dir: pathlib.Path) -> str:
         run_git(miuix_dir, "diff", "--name-status", "-M", resolved_base, resolved_target, "--", *MODULES)
     )
     out.extend(summarize_source_modules(src_rows))
+    out.extend(summarize_icons(miuix_dir, resolved_base, resolved_target))
+
+    guide_rows = parse_name_status(
+        run_git(miuix_dir, "diff", "--name-status", "-M", resolved_base, resolved_target, "--", "docs/guide/")
+    )
+    out.extend(format_status_section("7. `docs/guide/` Changed Docs", guide_rows, only_adr=False))
+    out.extend(summarize_build_changes(miuix_dir, resolved_base, resolved_target))
+    out.extend(summarize_public_api_highlights(miuix_dir, resolved_base, resolved_target))
+    out.extend(check_brittle_line_citations())
 
     return "\n".join(out)
 
@@ -263,11 +393,12 @@ def generate_report(target_ref: str, miuix_dir: pathlib.Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Check what miuix-skill needs to update for a new Miuix tag/ref.")
     parser.add_argument("target_ref", help="New local Miuix tag, branch, or commit (e.g. v0.9.6 or HEAD)")
+    parser.add_argument("--base", help="Override pinned baseline ref/tag/commit for comparison")
     parser.add_argument("--miuix-dir", default=DEFAULT_MIUIX_DIR, help=f"Local miuix-main path (default: {DEFAULT_MIUIX_DIR})")
     parser.add_argument("--output", help="Optional output Markdown file path (default: stdout)")
     args = parser.parse_args()
 
-    report = generate_report(args.target_ref, pathlib.Path(args.miuix_dir))
+    report = generate_report(args.target_ref, pathlib.Path(args.miuix_dir), args.base)
     if args.output:
         out_path = pathlib.Path(args.output)
         out_path.write_text(report, encoding="utf-8")
