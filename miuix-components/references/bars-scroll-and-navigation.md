@@ -1,6 +1,6 @@
 # Bars, Scroll, Refresh, Pagers, and Navigation Chrome
 
-Inspect pinned `0.9.5-rc07` `.kt` source and `docs/demo/` for full signatures.
+Inspect pinned `0.9.5-rc08` `.kt` source and `docs/demo/` for full signatures.
 
 Contents: [TopAppBar](#top-app-bar-and-scrollbehavior) · [PullToRefresh & overscroll](#pulltorefresh-and-overscroll) · [ScrollBars](#scrollbars) · [TabRow & Pager](#tabrow-and-pager) · [BreadcrumbBar](#breadcrumbbar) · [Cards & SmallTitle](#cards-and-smalltitle) · [NavigationBar & Floating](#navigationbar-and-floatingnavigationbar)
 

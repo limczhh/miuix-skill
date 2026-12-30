@@ -35,7 +35,7 @@ AppTheme
 
 ## Shell Scaffold Skeleton
 
-Exact Miuix imports verified at `v0.9.5-rc07` (`Route` is `@Serializable sealed interface Route : NavKey` with `Shell` and `Detail(val id: String)`; `Destination` is an app enum carrying `label: String` and cached `icon: ImageVector`).
+Exact Miuix imports verified at `v0.9.5-rc08` (`Route` is `@Serializable sealed interface Route : NavKey` with `Shell` and `Detail(val id: String)`; `Destination` is an app enum carrying `label: String` and cached `icon: ImageVector`).
 
 ```kotlin
 import androidx.compose.foundation.background

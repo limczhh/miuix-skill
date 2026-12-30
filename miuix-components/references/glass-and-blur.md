@@ -1,6 +1,6 @@
 # Glass Components and Blur Controls
 
-Guidebook for Glass/translucent/backdrop-sampled UI and runtime fallbacks (`0.9.5-rc07`).
+Guidebook for Glass/translucent/backdrop-sampled UI and runtime fallbacks (`0.9.5-rc08`).
 Inspect `docs/components/glass/glass*.md`, `docs/demo/src/commonMain/kotlin/Glass*Demo.kt`, and `miuix-glass/.../glass/*.kt` for full signatures.
 For custom Blur shaders, TiltLight, Squircle, and Symbols, see [Effects & icons](effects-and-icons.md).
 

@@ -1,6 +1,6 @@
 # Controls, Inputs, Preferences, and Menus
 
-Inspect pinned `0.9.5-rc07` `.kt` source and `docs/demo/` for full signatures.
+Inspect pinned `0.9.5-rc08` `.kt` source and `docs/demo/` for full signatures.
 
 Contents: [buttons](#buttons-and-floating-actions) · [TextField](#textfield) · [progress](#progress-indicators) · [controls & pickers](#selection-controls-and-pickers) · [search](#searchbar-inputfield-and-searchclearbutton) · [family picker](#choose-a-preference-or-menu-family) · [demo index](#preference-and-menu-demos) · [contracts](#preference-and-menu-contracts)
 
@@ -76,7 +76,7 @@ SearchBar(
 | User need | Choose | Why |
 |---|---|---|
 | Bare control in custom layout | `Switch` / `Checkbox` / `RadioButton` / `Slider` | Caller owns label & containment |
-| Complete settings row | `*Preference` (`miuix-preference`) | Owns title/summary/disabled & trailing control |
+| Complete settings row | `*Preference` (`miuix-preference`) | Owns title/summary/disabled & trailing control (incl. `TextFieldPreference` for single-line settings input) |
 | Plain-string selector row | `OverlayDropdownPreference` / `WindowDropdownPreference` | `List<String>` + `selectedIndex` |
 | Rich selector row (icon/summary) | `OverlaySpinnerPreference` / `WindowSpinnerPreference` | `DropdownItem`; no `dialogMode` flag |
 | Glass selector row | `GlassDropdownPreference` (`miuix-glass`) | Requires `Backdrop` + `Scaffold`; `items`, `entry`, or grouped `entries` |
@@ -94,6 +94,7 @@ All demos live under `docs/demo/src/commonMain/kotlin/` (docs under `docs/compon
 | `SwitchPreference` / `ArrowPreference` | `SwitchPreferenceDemo.kt`, `ArrowPreferenceDemo.kt` |
 | `CheckboxPreference` / `RadioButtonPreference` | `CheckboxPreferenceDemo.kt`, `RadioButtonPreferenceDemo.kt` |
 | `SliderPreference` | `SliderDemo.kt` (no standalone `SliderPreferenceDemo.kt`) |
+| `TextFieldPreference` | `TextFieldPreferenceDemo.kt` (uses `TextFieldState`, end-aligned single-line input) |
 | `OverlayDropdownPreference` / `WindowDropdownPreference` | `OverlayDropdownPreferenceDemo.kt`, `WindowDropdownPreferenceDemo.kt` |
 | `OverlaySpinnerPreference` / `WindowSpinnerPreference` | `OverlaySpinnerPreferenceDemo.kt`, `WindowSpinnerPreferenceDemo.kt` |
 | `OverlayDropdownMenu` / `WindowDropdownMenu` | `OverlayDropdownMenuDemo.kt`, `WindowDropdownMenuDemo.kt` |
@@ -122,7 +123,7 @@ val sortEntry = DropdownEntry(
 )
 // Inside SmallTopAppBar actions (requires miuix-icons-symbol & Scaffold popup host):
 OverlayIconDropdownMenu(entry = sortEntry, collapseOnSelection = true) {
-    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Sort1), contentDescription = "Sort")
+    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Sort), contentDescription = "Sort")
 }
 ```
 

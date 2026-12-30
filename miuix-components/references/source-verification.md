@@ -1,14 +1,14 @@
 # Source Verification and Example Map
 
-Verify Miuix declarations, closed constraints, and `Demo`/`example/` patterns against pinned `0.9.5-rc07` (`b461048b56b03983076a7c86d242410c8a1d3553`).
+Verify Miuix declarations, closed constraints, and `Demo`/`example/` patterns against pinned `0.9.5-rc08` (`14a5fe7c8f897f65f3041bc3348b19a1b7fc89cd`).
 
 Contents: [verification gate](#api-verification-gate) · [path expansion](#shorthand-path-expansion) · [evidence labels](#verification-labels) · [supporting source](#supporting-source-index) · [Example app](#example-app-map)
 
 ## API Verification Gate
 
 1. **Route via `references/` & [Catalog](catalog.md)** to pick high-level wrappers and locate exact `.kt`, `docs/demo/`, and `example/` paths.
-2. **Read `.kt` source & demos** via local checkout (`git show v0.9.5-rc07:<path>`) or pinned GitHub Raw URL before writing unfamiliar APIs. Do not switch to unpinned `main`.
-3. **Offline fallback**: inspect cached `*-0.9.5-rc07-sources.jar` under:
+2. **Read `.kt` source & demos** via local checkout (`git show v0.9.5-rc08:<path>`) or pinned GitHub Raw URL before writing unfamiliar APIs. Do not switch to unpinned `main`.
+3. **Offline fallback**: inspect cached `*-0.9.5-rc08-sources.jar` under:
    - Gradle: `~/.gradle/caches/modules-2/files-2.1/top.yukonga.miuix.kmp/` (Windows: `%USERPROFILE%\.gradle\caches\modules-2\files-2.1\top.yukonga.miuix.kmp\`)
    - Maven: `~/.m2/repository/top/yukonga/miuix/kmp/`
 4. **Check 4 invariants**: module/package -> exact overload & closed state -> host/insets/lifecycle/back -> compile target. If unreachable, mark `API verification blocked`.
@@ -24,7 +24,7 @@ Expand shorthand paths before fetching:
 
 | Label | Meaning | Does NOT prove |
 |---|---|---|
-| `catalog-verified` | Checked against pinned `rc07` doc/source | Unlisted params, overrides, compilation, runtime |
+| `catalog-verified` | Checked against pinned `rc08` doc/source | Unlisted params, overrides, compilation, runtime |
 | `target-source-verified` | Inspected in pinned `.kt` source / local checkout / `-sources.jar` | Compilation or device behavior |
 | `compile-verified` | Affected target compiled with exact call | Visual/gesture/platform rendering |
 | `runtime-verified` | Exercised on target platform/runtime | Unexercised themes/sizes |
@@ -54,7 +54,7 @@ Expand shorthand paths before fetching:
 
 | Path | Role |
 |---|---|
-| `docs/demo/src/commonMain/kotlin/<Component>Demo.kt` | Minimal single-component demo (74 files) |
+| `docs/demo/src/commonMain/kotlin/<Component>Demo.kt` | Minimal single-component demo (75 files) |
 | `example/shared/src/commonMain/kotlin/App.kt`, `AppState.kt`, `ui/Theme.kt` | Root theme, state & cross-tree setup |
 | `example/shared/src/commonMain/kotlin/AppContent.kt` | Adaptive shell (compact/wide nav, pager) |
 | `example/shared/src/commonMain/kotlin/navigation/Route.kt`, `Navigator.kt` | Typed route keys & navigator |
