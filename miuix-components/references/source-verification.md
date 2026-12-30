@@ -8,10 +8,7 @@ Contents: [verification gate](#api-verification-gate) · [path expansion](#short
 
 1. **Route via `references/` & [Catalog](catalog.md)** to pick high-level wrappers and locate exact `.kt`, `docs/demo/`, and `example/` paths.
 2. **Read `.kt` source & demos** via local checkout (`git show v0.9.5-rc08:<path>`) or pinned GitHub Raw URL before writing unfamiliar APIs. Do not switch to unpinned `main`.
-3. **Offline fallback**: inspect cached `*-0.9.5-rc08-sources.jar` under:
-   - Gradle: `~/.gradle/caches/modules-2/files-2.1/top.yukonga.miuix.kmp/` (Windows: `%USERPROFILE%\.gradle\caches\modules-2\files-2.1\top.yukonga.miuix.kmp\`)
-   - Maven: `~/.m2/repository/top/yukonga/miuix/kmp/`
-4. **Check 4 invariants**: module/package -> exact overload & closed state -> host/insets/lifecycle/back -> compile target. If unreachable, mark `API verification blocked`.
+3. **Check 4 invariants**: module/package -> exact overload & closed state -> host/insets/lifecycle/back -> compile target. If unreachable, mark `API verification blocked`.
 
 ## Shorthand Path Expansion
 
@@ -25,7 +22,7 @@ Expand shorthand paths before fetching:
 | Label | Meaning | Does NOT prove |
 |---|---|---|
 | `catalog-verified` | Checked against pinned `rc08` doc/source | Unlisted params, overrides, compilation, runtime |
-| `target-source-verified` | Inspected in pinned `.kt` source / local checkout / `-sources.jar` | Compilation or device behavior |
+| `target-source-verified` | Inspected in pinned `.kt` source or local checkout | Compilation or device behavior |
 | `compile-verified` | Affected target compiled with exact call | Visual/gesture/platform rendering |
 | `runtime-verified` | Exercised on target platform/runtime | Unexercised themes/sizes |
 | `API verification blocked` | Source/artifact unreachable | That a guessed API exists |

@@ -24,7 +24,7 @@ Open **1** matching row; expand more only if the demo falls short or compilation
 | `miuix-nav` route keys, `NavBackStack`, `NavDisplay`, transitions | [miuix-nav](references/miuix-nav.md) | `NavExpandDemo.kt` |
 | `0.9.5-rc07` → `0.9.5-rc08` breaking changes & jump summary | [RC08 migration](references/rc08-migration.md) | — |
 | Full component/module index, external imports, all 75 demo paths | [Catalog](references/catalog.md) | — |
-| Source verification gate, path expansion, offline cache, Example map | [Source verification](references/source-verification.md) | `example/shared/src/commonMain/kotlin/SettingsPage.kt`, `MainPage.kt` |
+| Source verification gate, path expansion, Example map | [Source verification](references/source-verification.md) | `example/shared/src/commonMain/kotlin/SettingsPage.kt`, `MainPage.kt` |
 
 ## High-Frequency Material 3 Traps
 
@@ -49,9 +49,8 @@ Open **1** matching row; expand more only if the demo falls short or compilation
 Before writing unfamiliar APIs, `miuix-glass`, `miuix-nav`, `Overlay*`/`Window*`, or custom callbacks, inspect pinned `v0.9.5-rc08` `.kt` source and demo/example in this order:
 1. Local checkout: `git show v0.9.5-rc08:<path>`
 2. GitHub Raw: `https://raw.githubusercontent.com/compose-miuix-ui/miuix/14a5fe7c8f897f65f3041bc3348b19a1b7fc89cd/<path>`
-3. Offline Gradle/Maven `*-0.9.5-rc08-sources.jar` cache
 
-See [Source verification](references/source-verification.md) for `<path>` expansion, cache paths, and evidence labels.
+See [Source verification](references/source-verification.md) for `<path>` expansion and evidence labels.
 Do not guess unverified Material-style parameters or switch to unpinned `main`.
 
 ## Delivery Contract
